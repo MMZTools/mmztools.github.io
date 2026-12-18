@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://mohidnauman492-beep.github.io/MMZ-website/sitemap.xml
