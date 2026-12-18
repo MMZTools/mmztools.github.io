@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="MMZ — useful online calculators, converters, document tools and weather information in one place.">
+<meta name="theme-color" content="#10243a">
+<title>MMZ — All Tools in One Place</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="#" aria-label="MMZ home"><span class="brand-mark">M</span><span>MMZ</span></a>
+  <nav><a href="#tools">Tools</a><a href="#how">How it works</a><a href="#pricing">Pricing</a></nav>
+  <a class="header-cta" href="#tools">Explore tools <span>↗</span></a>
+</header>
+<main>
+<section class="hero">
+  <div class="hero-copy">
+    <div class="eyebrow"><span class="pulse"></span> YOUR EVERYDAY DIGITAL TOOLKIT</div>
+    <h1>Small tasks.<br><span>Smarter tools.</span></h1>
+    <p>Calculators, converters, document tools and useful everyday utilities — all together in one simple place.</p>
+    <div class="hero-actions"><a class="primary-btn" href="#tools">Explore all tools <span>→</span></a><a class="text-btn" href="#how">See how it works</a></div>
+    <div class="trust-row"><span>✓ No installation required</span><span>✓ Works on mobile</span></div>
+  </div>
+  <div class="hero-art" aria-label="MMZ tool dashboard illustration">
+    <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+    <div class="float-card card-a"><span class="mini-icon blue">％</span><div><b>Quick calculations</b><small>Results in seconds</small></div></div>
+    <div class="float-card card-b"><span class="mini-icon mint">↔</span><div><b>Easy conversions</b><small>Units and currencies</small></div></div>
+    <div class="dashboard">
+      <div class="dash-top"><span class="dots">● ● ●</span><span>MMZ workspace</span><span>•••</span></div>
+      <div class="dash-greeting">Your tools, <b>one click away.</b></div>
+      <div class="dash-grid"><div class="dash-tile"><i>＋</i><b>Calculator</b><small>Quick maths</small></div><div class="dash-tile"><i>⇄</i><b>Converter</b><small>Convert anything</small></div><div class="dash-tile"><i>▤</i><b>Documents</b><small>PDF utilities</small></div><div class="dash-tile"><i>☼</i><b>Weather</b><small>Local forecast</small></div></div>
+      <div class="dash-footer"><span></span> Your productivity space</div>
+    </div>
+  </div>
+</section>
+
+<section class="tools-section" id="tools">
+  <div class="section-heading"><div><div class="eyebrow">THE TOOLBOX</div><h2>What do you need to do?</h2><p>Choose a tool and get straight to the result.</p></div><div class="search-wrap"><span>⌕</span><input id="toolSearch" type="search" placeholder="Search tools..." aria-label="Search tools"></div></div>
+  <div class="category-row"><button class="chip active" data-filter="all">All tools</button><button class="chip" data-filter="calculators">Calculators</button><button class="chip" data-filter="converters">Converters</button><button class="chip" data-filter="documents">Documents</button><button class="chip" data-filter="utilities">Utilities</button></div>
+  <div class="tool-grid" id="toolGrid">
+    <button class="tool-card" data-tool="calculator" data-category="calculators"><span class="tool-icon lilac">＋</span><span class="tool-meta"><b>Calculator</b><small>Fast everyday calculations</small></span><span class="arrow">↗</span></button>
+    <button class="tool-card" data-tool="unit" data-category="converters"><span class="tool-icon sky">⇄</span><span class="tool-meta"><b>Unit Converter</b><small>Length, weight and temperature</small></span><span class="arrow">↗</span></button>
+    <button class="tool-card" data-tool="currency" data-category="converters"><span class="tool-icon mint">¤</span><span class="tool-meta"><b>Currency Converter</b><small>Exchange rates from an online source</small></span><span class="arrow">↗</span></button>
+    <button class="tool-card" data-tool="age" data-category="calculators"><span class="tool-icon peach">▦</span><span class="tool-meta"><b>Age Calculator</b><small>Calculate exact age from date of birth</small></span><span class="arrow">↗</span></button>
+    <button class="tool-card" data-tool="word" data-category="documents"><span class="tool-icon blue">▤</span><span class="tool-meta"><b>Word to PDF</b><small>Convert a DOCX document in your browser</small></span><span class="arrow">↗</span></button>
+    <button class="tool-card" data-tool="weather" data-category="utilities"><span class="tool-icon yellow">☼</span><span class="tool-meta"><b>Weather Forecast</b><small>Current conditions and 7-day outlook</small></span><span class="arrow">↗</span></button>
+    <button class="tool-card" data-tool="bmi" data-category="calculators"><span class="tool-icon rose">♡</span><span class="tool-meta"><b>BMI Calculator</b><small>Estimate body mass index</small></span><span class="arrow">↗</span></button>
+  </div>
+  <p class="no-results" id="noResults" hidden>No tools match your search.</p>
+</section>
+
+<section class="how-section" id="how"><div class="eyebrow">SIMPLE BY DESIGN</div><h2>Get things done in three steps.</h2><div class="steps"><div><span>01</span><b>Choose a tool</b><p>Find the utility that fits your task.</p></div><div><span>02</span><b>Enter your details</b><p>Provide the values or file needed.</p></div><div><span>03</span><b>Get your result</b><p>Use, copy or download your result.</p></div></div></section>
+<section class="pricing-section" id="pricing"><div><div class="eyebrow">BUILT TO GROW</div><h2>Useful tools, without the clutter.</h2><p>MMZ is currently in its initial free launch. Premium plans and advertising will be introduced only after the platform is fully tested.</p></div><div class="pricing-note"><span class="pricing-icon">✦</span><b>Free access during launch</b><small>No account required for the current tools.</small></div></section>
+</main>
+<footer><a class="brand" href="#"><span class="brand-mark">M</span><span>MMZ</span></a><span>© <span id="year"></span> MMZ. Built for everyday utility.</span><div><a href="mailto:hello@example.com">Contact</a><a href="#pricing">Pricing</a></div></footer>
+
+<div class="modal-backdrop" id="modal" hidden>
+ <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal-head"><div><div class="eyebrow">MMZ TOOL</div><h2 id="modalTitle">Tool</h2></div><button class="close" id="closeModal" aria-label="Close">×</button></div>
+  <div id="toolBody"></div>
+ </section>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.2/html2pdf.bundle.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
