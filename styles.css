@@ -98,3 +98,10 @@ footer>span{font-size:10px;color:#9aa5b2}footer div{display:flex;gap:22px}
  .modal{padding:21px;border-radius:13px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important}}
+/* MMZ transparent logo */
+.brand-logo {
+  display: block;
+  width: 125px;
+  height: 54px;
+  object-fit: contain;
+}
