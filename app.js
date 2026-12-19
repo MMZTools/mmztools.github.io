@@ -1,6 +1,6 @@
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const modal=$("#modal"), body=$("#toolBody"), title=$("#modalTitle"), toast=$("#toast");
-$("#year").textContent=new Date().getFullYear();
+if($("#year")) $("#year").textContent=new Date().getFullYear();
 function notify(t){toast.textContent=t;toast.classList.add("show");setTimeout(()=>toast.classList.remove("show"),2400)}
 function field(label,id,type="number",placeholder=""){return `<div class="field"><label for="${id}">${label}</label><input id="${id}" type="${type}" ${placeholder?`placeholder="${placeholder}"`:""}></div>`}
 function select(label,id,opts){return `<div class="field"><label for="${id}">${label}</label><select id="${id}">${opts.map(x=>`<option value="${x[0]}">${x[1]}</option>`).join("")}</select></div>`}
