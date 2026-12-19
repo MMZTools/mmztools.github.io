@@ -86,7 +86,7 @@ footer>span{font-size:10px;color:#9aa5b2}footer div{display:flex;gap:22px}
  .pricing-section{flex-direction:column;align-items:start}.pricing-note{width:100%}
 }
 @media(max-width:560px){
- .topbar{height:68px;padding:0 5%}.topbar nav{display:none}.header-cta{font-size:11px;padding:10px 12px}
+ .topbar{height:auto;min-height:68px;padding:12px 5%;flex-wrap:wrap;gap:12px}.topbar nav{display:flex;order:3;width:100%;justify-content:center;gap:16px;flex-wrap:wrap}.topbar nav a{font-size:11px}.header-cta{font-size:11px;padding:10px 12px}
  .hero{min-height:auto;padding:53px 0 44px;gap:18px}.hero h1{font-size:45px;letter-spacing:-2.4px}
  .hero-copy>p{font-size:14px}.hero-art{height:325px;transform:scale(.91);transform-origin:center}
  .card-a{right:-8px}.card-b{left:-8px}.dashboard{width:330px}
