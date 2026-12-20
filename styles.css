@@ -487,12 +487,6 @@ textarea:focus-visible {
   color: #53647c;
   opacity: 1;
 }
-/* MMZ - Preview Dashboard Readability */
-.dash-top {
-  color: #53647c;
-  font-size: 12px;
-  line-height: 1.5;
-}
 /* MMZ Tools - Small Text Readability Improvements */
 
 .dash-top {
