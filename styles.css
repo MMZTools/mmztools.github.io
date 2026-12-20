@@ -626,10 +626,7 @@ footer > span {
 }
 /* MMZ Tools - Workspace Contrast Final Fix */
 
-.dashboard .dash-top {
-  color: #334155 !important;
-}
-
+.dashboard .dash-top,
 .dashboard .dash-top span {
   color: #334155 !important;
 }
