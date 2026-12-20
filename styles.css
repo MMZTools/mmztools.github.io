@@ -547,5 +547,40 @@ textarea:focus-visible {
   color: #53647c;
   opacity: 1;
 }
+/* MMZ - Preview Dashboard Readability */
+.dash-top {
+  color: #53647c;
+  font-size: 12px;
+  line-height: 1.5;
+}
+/* MMZ Tools - Small Text Readability Improvements */
 
+.dash-top {
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+.pricing-note small {
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: #334155;
+}
+
+footer > span {
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: #334155;
+}
+
+.steps span {
+  font-size: 0.875rem;
+  line-height: 1.4;
+  font-weight: 600;
+}
+
+.weather-day {
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  color: #334155;
+}
 
