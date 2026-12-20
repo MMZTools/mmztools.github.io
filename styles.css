@@ -426,39 +426,6 @@ footer > span {
   }
 
 }
-/* MMZ Tools - Accessibility Improvements */
-
-:root {
-  --ink: #1b2a41;
-  --muted: #53647c;
-  --blue: #244db7;
-  --line: #d5deea;
-}
-
-body {
-  color: var(--ink);
-  font-size: 16px;
-  line-height: 1.6;
-}
-
-.tool-meta small,
-.dash-tile small,
-.float-card small,
-.trust-row,
-.field label {
-  color: var(--muted);
-  font-size: 13px;
-}
-
-a:focus-visible,
-button:focus-visible,
-input:focus-visible,
-select:focus-visible,
-textarea:focus-visible {
-  outline: 3px solid #244db7;
-  outline-offset: 3px;
-}
-
 /* MMZ Tools - Contrast & Small Text Fixes */
 :root {
   --ink: #17243a;
