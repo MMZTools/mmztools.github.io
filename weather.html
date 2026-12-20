@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<script src="weather.js"></script>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Check current weather, hourly forecasts and 7-day weather forecasts worldwide with MMZ Tools.">
+<meta name="theme-color" content="#101f38">
+<title>Weather Forecast | MMZ Tools</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+<a href="index.html" class="brand">MMZ Tools</a>
+<a href="index.html" class="action-btn">Back to Tools</a>
+</header>
+<main class="weather-page">
+<section class="weather-heading">
+<h1>Weather Forecast</h1>
+<p>Explore current conditions and detailed forecasts worldwide.</p>
+</section>
+<section class="weather-search">
+<div class="field">
+<label for="weatherCountry">Select Country</label>
+<select id="weatherCountry">
+<option value="">Choose a country</option>
+</select>
+</div>
+<div class="field">
+<label for="weatherCity">Search City</label>
+<input id="weatherCity" placeholder="Select country first" autocomplete="off" disabled>
+<div id="weatherSuggestions"></div>
+</div>
+<button class="action-btn" id="weatherBtn" disabled>Get Weather Forecast</button>
+</section>
+<div id="weatherResult">
+<div class="weather-placeholder">Select a country and city to view the weather forecast.</div>
+</div>
+</main>
+<footer class="weather-footer">
+<p>Weather data provided by Open-Meteo.</p>
+<a href="index.html">MMZ Tools Home</a>
+</footer>
+</body>
+</html>
