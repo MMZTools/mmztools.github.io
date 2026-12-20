@@ -52,6 +52,7 @@ a{color:inherit}
 .tool-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}
 .tool-card{display:flex;align-items:center;text-align:left;gap:13px;border:1px solid #e6ebf3;background:#fff;border-radius:11px;padding:17px 15px;cursor:pointer;transition:transform .2s,border-color .2s,box-shadow .2s;min-height:91px;color:var(--ink)}
 .tool-card:hover{transform:translateY(-3px);border-color:#c6d3f4;box-shadow:0 12px 28px #1b34520c}
+.tool-card[hidden] {display: none !important;}
 .tool-card:focus-visible,.chip:focus-visible,.action-btn:focus-visible,.close:focus-visible{outline:3px solid #9db4f5;outline-offset:2px}
 .tool-icon{width:43px;height:43px;flex:0 0 43px;border-radius:10px;display:grid;place-items:center;font-size:19px}
 .lilac{background:#f0edff;color:#7860cb}.sky{background:#eaf4ff;color:#4282c7}.mint{background:#e8f8f3;color:#259d7e}.peach{background:#fff1e8;color:#cf8050}.blue{background:#eaf0ff;color:#4b68ca}.yellow{background:#fff8df;color:#b38a1f}.rose{background:#fff0f3;color:#c75e7f}
