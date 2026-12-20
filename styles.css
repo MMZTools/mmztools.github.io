@@ -583,4 +583,15 @@ footer > span {
   line-height: 1.4;
   color: #334155;
 }
+/* MMZ Tools - Text Contrast Fix */
 
+.float-card,
+.float-card small,
+.dash-top,
+.dash-tile small,
+.dash-footer,
+.tool-meta small,
+.steps p {
+  color: #1E293B;
+  opacity: 1;
+}
