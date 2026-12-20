@@ -106,30 +106,6 @@ footer>span{font-size:10px;color:#9aa5b2}footer div{display:flex;gap:22px}
   height: 54px;
   object-fit: contain;
 }
-
-
-  .
-    padding: 48px 0;
-  }
-
-  .pricing-section {
-    padding: 42px 5%;
-  }
-
-  footer {
-    padding: 25px 5%;
-    align-items: flex-start;
-  }
-
-  footer div {
-    flex-wrap: wrap;
-    gap: 13px 18px;
-  }
-
-  /* Tool popup */
-  .modal-backdrop {
-    padding: 10px;
-  }
 /* =========================================
    MMZ TOOLS - COMPLETE MOBILE RESPONSIVE CSS
    ========================================= */
