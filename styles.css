@@ -534,5 +534,25 @@ textarea:focus-visible {
   outline-offset: 3px;
 }
 
+/* MMZ Tools - Search & Filter Contrast Improvements */
+.section-heading p {
+  color: #46566f;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.search-wrap {
+  color: #34445d;
+}
+
+.search-wrap input {
+  color: #17243a;
+  font-size: 14px;
+}
+
+.search-wrap input::placeholder {
+  color: #53647c;
+  opacity: 1;
+}
 
 
