@@ -492,4 +492,46 @@ textarea:focus-visible {
   outline-offset: 3px;
 }
 
+/* MMZ Tools - Contrast & Small Text Fixes */
+:root {
+  --ink: #17243a;
+  --muted: #46566f;
+  --blue: #1d45a8;
+  --line: #cbd5e1;
+}
+
+body {
+  color: var(--ink);
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+.tool-meta small,
+.dash-tile small,
+.float-card small,
+.trust-row,
+.field label {
+  color: #46566f;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+button,
+a,
+input,
+select,
+textarea {
+  font-size: inherit;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid #1d45a8;
+  outline-offset: 3px;
+}
+
+
 
