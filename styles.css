@@ -624,12 +624,16 @@ footer > span {
 .tool-icon.rose {
   color: #A83D60;
 }
-/* MMZ Tools - Final Two Contrast Fixes */
+/* MMZ Tools - Workspace Contrast Final Fix */
 
-.dash-top {
-  color: #334155;
+.dashboard .dash-top {
+  color: #334155 !important;
 }
 
-.float-card.card-b .mini-icon.mint {
-  color: #14745C;
+.dashboard .dash-top span {
+  color: #334155 !important;
+}
+
+.card-b .mini-icon.mint {
+  color: #14745C !important;
 }
