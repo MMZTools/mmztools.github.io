@@ -24,7 +24,7 @@ function openTool(key){
  if(key==="weather")$("#weatherBtn").onclick=weather;
  if(key==="word")$("#pdfBtn").onclick=wordToPdf;
 }
-$$(".tool-card").forEach(b=>b.addEventListener("click",()=>openTool(b.dataset.tool)));
+$$(".tool-card[data-tool]").forEach(b=>b.addEventListener("click",()=>openTool(b.dataset.tool)));
 $("#closeModal").onclick=closeModal;modal.addEventListener("click",e=>{if(e.target===modal)closeModal()});document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!modal.hidden)closeModal()});
 function closeModal(){modal.hidden=true;document.body.style.overflow=""}
 $$(".chip").forEach(c=>c.onclick=()=>{$$(".chip").forEach(x=>x.classList.remove("active"));c.classList.add("active");filterTools()});
