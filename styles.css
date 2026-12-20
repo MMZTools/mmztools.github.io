@@ -24,8 +24,8 @@ a{color:inherit}
 .hero-copy>p{max-width:475px;color:var(--muted);line-height:1.85;font-size:15px}
 .hero-actions{display:flex;align-items:center;gap:25px;margin-top:30px}
 .primary-btn{background:var(--navy);color:white;text-decoration:none;padding:15px 20px;border-radius:8px;font-size:12px;font-weight:700;box-shadow:0 8px 20px #10243a20;transition:.2s}
-.primary-btn span{margin-left:14px}.text-btn{color:#53647c;text-decoration:none;font-size:12px;font-weight:700}
-.trust-row{display:flex;gap:22px;margin-top:37px;color:#8793a2;font-size:10px}
+.primary-btn span{margin-left:14px}.text-btn{color:#34445d;text-decoration:none;font-size:14px;font-weight:700}
+.trust-row{display:flex;gap:22px;margin-top:37px;color:#34445d;font-size:14px;line-height:1.5}
 .hero-art{height:385px;position:relative;display:grid;place-items:center}
 .orbit{position:absolute;border:1px solid #e7edf7;border-radius:50%;width:355px;height:355px}.orbit-two{width:290px;height:290px;border-style:dashed}
 .dashboard{position:relative;width:345px;background:#fff;border:1px solid #e8edf5;border-radius:17px;padding:18px;box-shadow:0 25px 70px #263e641c;transform:rotate(-2deg)}
