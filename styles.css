@@ -86,18 +86,6 @@ footer>span{font-size:10px;color:#9aa5b2}footer div{display:flex;gap:22px}
  .tool-grid{grid-template-columns:repeat(2,1fr)}.section-heading{align-items:start;flex-direction:column}.search-wrap{width:100%}
  .pricing-section{flex-direction:column;align-items:start}.pricing-note{width:100%}
 }
-@media(max-width:560px){
- .topbar{height:auto;min-height:68px;padding:12px 5%;flex-wrap:wrap;gap:12px}.topbar nav{display:flex;order:3;width:100%;justify-content:center;gap:16px;flex-wrap:wrap}.topbar nav a{font-size:11px}.header-cta{font-size:11px;padding:10px 12px}
- .hero{min-height:auto;padding:53px 0 44px;gap:18px}.hero h1{font-size:45px;letter-spacing:-2.4px}
- .hero-copy>p{font-size:14px}.hero-art{height:325px;transform:scale(.91);transform-origin:center}
- .card-a{right:-8px}.card-b{left:-8px}.dashboard{width:330px}
- .tools-section{padding:56px 5%}.section-heading h2,.how-section h2,.pricing-section h2{font-size:26px}
- .tool-grid{grid-template-columns:1fr}.tool-card{min-height:82px}.how-section{padding:61px 0}
- .steps{grid-template-columns:1fr;gap:22px}.pricing-section{padding:46px 5%}
- footer{padding:22px 5%;gap:14px;flex-wrap:wrap}footer>span{order:3;width:100%}
- .form-grid{grid-template-columns:1fr}.weather-days{grid-template-columns:repeat(4,1fr)}
- .modal{padding:21px;border-radius:13px}
-}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important}}
 /* MMZ transparent logo */
 .brand-logo {
@@ -321,7 +309,7 @@ footer>span{font-size:10px;color:#9aa5b2}footer div{display:flex;gap:22px}
   .modal {
     width: 100%;
     max-height: 88vh;
-    padding: 18px;
+    padding: 21px;
     overflow-y: auto;
   }
 
@@ -329,9 +317,18 @@ footer>span{font-size:10px;color:#9aa5b2}footer div{display:flex;gap:22px}
     grid-template-columns: 1fr;
   }
 
-}
-
-
+  /* Preserve unique mobile settings */
+  .how-section h2,
+  .pricing-section h2 {
+    font-size: 26px;
+  }
+footer > span {
+    order: 3;
+    width: 100%;
+  }
+.modal {
+    border-radius: 13px;
+  }}
 /* =========================================
    EXTRA SMALL PHONES - 360px AND BELOW
    ========================================= */
