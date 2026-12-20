@@ -569,3 +569,154 @@ footer > span {
 .card-b .mini-icon.mint {
   color: #14745C !important;
 }
+/* MMZ Tools - Dedicated Weather Dashboard */
+
+.weather-page{
+  width:min(1100px,calc(100% - 32px));
+  margin:40px auto;
+}
+
+.weather-heading{
+  margin-bottom:28px;
+}
+
+.weather-heading h1{
+  color:#101f38;
+  font-size:clamp(28px,5vw,40px);
+  margin-bottom:8px;
+}
+
+.weather-heading p,
+.weather-footer{
+  color:#64748b;
+}
+
+.weather-search{
+  background:#fff;
+  border:1px solid #e5ebf3;
+  border-radius:16px;
+  padding:22px;
+  display:grid;
+  grid-template-columns:1fr 1fr auto;
+  gap:16px;
+  align-items:end;
+  margin-bottom:25px;
+}
+
+.weather-search .field{
+  min-width:0;
+}
+
+.weather-search input,
+.weather-search select{
+  width:100%;
+}
+
+.weather-suggestion{
+  display:block;
+  width:100%;
+  margin-top:6px;
+  text-align:left;
+}
+
+.weather-card{
+  background:#f5f8ff;
+  border:1px solid #e5ebf3;
+  border-radius:16px;
+  padding:22px;
+  color:#20334c;
+}
+
+.weather-main{
+  font-size:clamp(48px,10vw,72px);
+  font-weight:800;
+  color:#243c70;
+  margin:12px 0;
+}
+
+.weather-days{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:12px;
+  margin-top:16px;
+}
+
+.weather-day{
+  background:#fff;
+  border:1px solid #e5ebf3;
+  border-radius:12px;
+  padding:13px;
+  text-align:center;
+  color:#334155;
+  font-size:13px;
+}
+
+.weather-day b,
+.weather-day small{
+  display:block;
+  margin-top:7px;
+}
+
+.weather-day small{
+  color:#64748b;
+  line-height:1.5;
+}
+
+.weather-card h3{
+  margin-top:28px;
+  color:#101f38;
+}
+
+.weather-hourly{
+  display:flex;
+  overflow-x:auto;
+  padding-bottom:10px;
+}
+
+.weather-hourly .weather-day{
+  flex:0 0 125px;
+}
+
+.weather-weekly{
+  grid-template-columns:repeat(4,minmax(0,1fr));
+}
+
+.weather-placeholder{
+  padding:35px 20px;
+  text-align:center;
+  background:#f5f8ff;
+  border-radius:14px;
+  color:#475569;
+}
+
+.weather-footer{
+  text-align:center;
+  padding:25px 16px;
+}
+
+.weather-footer a{
+  color:#315fd5;
+}
+
+@media(max-width:700px){
+  .weather-search{
+    grid-template-columns:1fr;
+  }
+
+  .weather-search .action-btn{
+    width:100%;
+  }
+
+  .weather-days,
+  .weather-weekly{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+
+  .weather-page{
+    margin:25px auto;
+  }
+
+  .weather-card{
+    padding:15px;
+  }
+}
