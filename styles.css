@@ -595,3 +595,32 @@ footer > span {
   color: #1E293B;
   opacity: 1;
 }
+/* MMZ Tools - All Tool Icons Contrast Fix */
+
+.tool-icon.lilac {
+  color: #6545B5;
+}
+
+.tool-icon.sky {
+  color: #245A91;
+}
+
+.tool-icon.mint {
+  color: #14745C;
+}
+
+.tool-icon.peach {
+  color: #A65325;
+}
+
+.tool-icon.blue {
+  color: #3150AE;
+}
+
+.tool-icon.yellow {
+  color: #80600A;
+}
+
+.tool-icon.rose {
+  color: #A83D60;
+}
