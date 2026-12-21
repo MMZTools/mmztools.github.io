@@ -57,7 +57,7 @@
         <a href="privacy.html">Privacy Policy</a>
         <a href="terms.html">Terms &amp; Conditions</a>
         <a href="disclaimer.html">Disclaimer</a>
-        <a href="mailto:${EMAIL}">Contact Us</a>
+        <a href="contact.html">Contact Us</a>
       </nav>
     </footer>
   `;
