@@ -39,7 +39,7 @@ cityInput.addEventListener("input", async () => {
     weatherBtn.disabled = true;
     selectedCity = null;
 
-    if (query.length < 2 || !countrySelect.value) {
+    if (query.length < 2) {
         suggestions.innerHTML = "";
         return;
     }
@@ -47,18 +47,18 @@ cityInput.addEventListener("input", async () => {
     suggestions.innerHTML = "<p>Searching cities...</p>";
 
     try {
-        const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(query)}&count=10&language=en&format=json&countryCode=${countrySelect.value}`;
-        const response = await fetch(url);
+        const country = countrySelect.value || "PK";
 
-        if (!response.ok) throw new Error("City search failed");
+        const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(query)}&count=10&language=en&format=json&countryCode=${country}`;
+
+        const response = await fetch(url);
+        if (!response.ok) throw new Error("Search failed");
 
         const data = await response.json();
 
         if (requestNumber !== searchNumber) return;
 
-        const matches = (data.results || []).filter(
-            place => place.country_code?.toUpperCase() === countrySelect.value
-        );
+        const matches = data.results || [];
 
         if (!matches.length) {
             suggestions.innerHTML = "<p>No matching city found.</p>";
@@ -86,13 +86,12 @@ cityInput.addEventListener("input", async () => {
             });
         });
 
-    } catch {
+    } catch (error) {
         if (requestNumber === searchNumber) {
             suggestions.innerHTML = "<p>Could not search cities. Check your connection.</p>";
         }
     }
 });
-
 weatherBtn.addEventListener("click", loadWeather);
 
 function weatherDescription(code) {
