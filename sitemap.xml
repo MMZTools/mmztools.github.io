@@ -25,5 +25,7 @@
     <loc>https://mmztools.github.io/disclaimer.html</loc>
   </url>
   <url><loc>https://mmztools.github.io/contact.html</loc></url>
-
+  <url>
+    <loc>https://mmztools.github.io/weather.html</loc>
+  </url>
 </urlset>
