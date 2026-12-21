@@ -5,12 +5,23 @@ const weatherBtn = document.getElementById("weatherBtn");
 const suggestions = document.getElementById("weatherSuggestions");
 const weatherResult = document.getElementById("weatherResult");
 const countryNames = new Intl.DisplayNames(["en"], { type: "region" });
-countrySelect.innerHTML = '<option value="">Choose a country</option>' +
+countrySelect.innerHTML =
+    '<option value="PK" selected>Pakistan</option>' +
     weatherCountryCodes
+    .filter(code => code !== "PK")
     .map(code => `<option value="${code}">${countryNames.of(code)}</option>`)
     .sort((a, b) => a.localeCompare(b))
     .join("");
-let selectedCity = null;
+let selectedCity = {
+    name: "Islamabad",
+    country: "Pakistan",
+    latitude: 33.6844,
+    longitude: 73.0479
+};
+cityInput.value = "Islamabad";
+cityInput.disabled = false;
+cityInput.placeholder = "Type city name...";
+weatherBtn.disabled = false;
 let searchNumber = 0;
 countrySelect.addEventListener("change", () => {
     cityInput.value = "";
