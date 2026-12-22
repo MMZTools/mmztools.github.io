@@ -91,6 +91,27 @@
       font-weight: 800;
       letter-spacing: -.03em;
     }
+    .brand-logo {
+  display: block;
+  width: 125px;
+  height: 54px;
+  max-width: 100%;
+  object-fit: contain;
+}
+
+@media (max-width: 700px) {
+  .brand-logo {
+    width: clamp(76px, 23vw, 100px);
+    height: auto;
+    max-height: 50px;
+  }
+}
+
+@media (max-width: 350px) {
+  .brand-logo {
+    width: 70px;
+  }
+}
     .brand-mark {
       display: grid;
       place-items: center;
@@ -341,7 +362,6 @@
     .site-footer a { color: var(--ink); font-weight: 700; }
     @media (max-width: 420px) {
       .site-header { padding-inline: 14px; }
-      .brand-name { font-size: 15px; }
       .header-link, .theme-toggle { padding-inline: 9px; font-size: 12px; }
       main { width: min(100% - 20px, 540px); margin-top: 26px; }
       .calculator-card { padding: 13px; border-radius: 18px; }
@@ -370,8 +390,7 @@
 <body>
   <header class="site-header">
     <a class="brand" href="index.html" aria-label="MMZ Tools home">
-      <span class="brand-mark">MMZ</span>
-      <span class="brand-name">MMZ Tools</span>
+  <img src="mmz-logo.png" alt="MMZ Tools" class="brand-logo">
     </a>
     <div class="header-actions">
       <a class="header-link" href="index.html#tools">All Tools</a>
