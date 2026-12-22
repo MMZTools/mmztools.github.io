@@ -515,6 +515,56 @@
       font-weight: 600;
       font-size: 0.9rem;
     }
+    .mmz-uc .mmz-site-header {
+  width: 100%;
+  min-height: 76px;
+  padding: 10px  max(16px, calc((100% - 1120px) / 2));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  background: #fff;
+  border-bottom: 1px solid #e5ebf4;
+}
+
+.mmz-uc .mmz-site-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #10243a;
+  text-decoration: none;
+  font: 800 18px "Manrope", Arial, sans-serif;
+}
+
+.mmz-uc .mmz-site-brand img {
+  display: block;
+  width: 125px;
+  height: 54px;
+  max-width: 100%;
+  object-fit: contain;
+}
+
+.mmz-uc .mmz-home-link {
+  color: #46566f;
+  text-decoration: none;
+  font: 600 13px "DM Sans", Arial, sans-serif;
+}
+
+@media (max-width: 700px) {
+  .mmz-uc .mmz-site-header {
+    min-height: 64px;
+    padding: 8px 12px;
+  }
+
+  .mmz-uc .mmz-site-brand {
+    font-size: 16px;
+  }
+
+  .mmz-uc .mmz-site-brand img {
+    width: 90px;
+    height: 46px;
+  }
+}
   </style>
 </head>
 
@@ -523,7 +573,13 @@
 
     <a class="skip-link" href="#main-content">Skip to converter</a>
 
-    <div id="mmz-shared-header" data-mmz-slot="header"></div>
+    <header class="mmz-site-header">
+  <a href="../index.html" aria-label="MMZ Tools Home" class="mmz-site-brand">
+    <img src="../mmz-logo.png" alt="">
+    <span>MMZ Tools</span>
+  </a>
+  <a href="../index.html" class="mmz-home-link">Home</a>
+    </header>
 
     <main class="container" id="main-content">
 
