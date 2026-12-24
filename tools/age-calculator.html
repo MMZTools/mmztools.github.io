@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101f38">
+  <title>Age Calculator: Exact Age from Date of Birth | MMZ Tools</title>
+  <meta name="description" content="Find your exact age in years, months and days from your date of birth, on today or any other date. Free, private and no sign-up.">
+  <link rel="canonical" href="https://mmztools.github.io/tools/age-calculator.html">
+  <link rel="icon" type="image/png" href="/mmz-logo.png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="MMZ Tools">
+  <meta property="og:title" content="Age Calculator: Exact Age from Date of Birth | MMZ Tools">
+  <meta property="og:description" content="Find your exact age in years, months and days from your date of birth, on today or any other date. Free, private and no sign-up.">
+  <meta property="og:url" content="https://mmztools.github.io/tools/age-calculator.html">
+  <meta property="og:image" content="https://mmztools.github.io/mmz-logo.png">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Age Calculator: Exact Age from Date of Birth | MMZ Tools">
+  <meta name="twitter:description" content="Find your exact age in years, months and days from your date of birth, on today or any other date. Free, private and no sign-up.">
+  <meta name="twitter:image" content="https://mmztools.github.io/mmz-logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/tools/tool-page.css">
+</head>
+<body>
+<header></header>
+<main class="tp">
+  <h1>Age Calculator</h1>
+  <p>Enter a date of birth to get the exact age in years, months and days, plus the total number of days lived.</p>
+  <form class="tp-panel" id="toolForm" novalidate>
+    <div class="field"><label for="dob">Date of birth</label><input id="dob" type="date"></div>
+    <div class="field"><label for="on">Calculate age on (optional, default is today)</label><input id="on" type="date"></div>
+    <button class="action-btn">Calculate age</button>
+    <div id="out" role="status" aria-live="polite"></div>
+  </form>
+  <h2>How age is counted</h2>
+  <p>Full months are counted from the birth date. If a month is shorter than the birth day (for example, born on the 31st), the last day of that month is used. The dates you enter stay in your browser.</p>
+  <p><a href="/index.html#tools">← All tools</a></p>
+</main>
+<footer></footer>
+<script src="/mmz-shared-layout.js"></script>
+<script>
+(() => {
+"use strict";
+const $ = id => document.getElementById(id);
+const show = html => { $("out").innerHTML = '<div class="result">' + html + '</div>'; };
+$("toolForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const dob = $("dob").value;
+  if (!dob) return show("Please enter your date of birth.");
+  const start = new Date(dob + "T12:00:00");
+  const end = $("on").value ? new Date($("on").value + "T12:00:00") : new Date();
+  end.setHours(12, 0, 0, 0);
+  if (start > end) return show("Date of birth cannot be after the selected date.");
+  const addMonths = n => {
+    const x = new Date(start);
+    x.setDate(1);
+    x.setMonth(x.getMonth() + n);
+    x.setDate(Math.min(start.getDate(), new Date(x.getFullYear(), x.getMonth() + 1, 0).getDate()));
+    return x;
+  };
+  let total = (end.getFullYear() - start.getFullYear()) * 12 + end.getMonth() - start.getMonth();
+  if (addMonths(total) > end) total--;
+  const word = (n, w) => n + " " + w + (n === 1 ? "" : "s");
+  const d = Math.round((end - addMonths(total)) / 86400000);
+  const days = Math.round((end - start) / 86400000);
+  show("Age: <b>" + word(Math.floor(total / 12), "year") + ", " + word(total % 12, "month") + " and " + word(d, "day") +
+    "</b><br>Total days lived: " + days.toLocaleString());
+});
+})();
+</script>
+</body>
+</html>

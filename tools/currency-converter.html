@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101f38">
+  <title>Currency Converter: USD to PKR &amp; More | MMZ Tools</title>
+  <meta name="description" content="Convert USD, EUR, GBP, PKR, AED, SAR and more with the latest available exchange rate from the Frankfurter API. Free and no sign-up.">
+  <link rel="canonical" href="https://mmztools.github.io/tools/currency-converter.html">
+  <link rel="icon" type="image/png" href="/mmz-logo.png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="MMZ Tools">
+  <meta property="og:title" content="Currency Converter: USD to PKR &amp; More | MMZ Tools">
+  <meta property="og:description" content="Convert USD, EUR, GBP, PKR, AED, SAR and more with the latest available exchange rate from the Frankfurter API. Free and no sign-up.">
+  <meta property="og:url" content="https://mmztools.github.io/tools/currency-converter.html">
+  <meta property="og:image" content="https://mmztools.github.io/mmz-logo.png">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Currency Converter: USD to PKR &amp; More | MMZ Tools">
+  <meta name="twitter:description" content="Convert USD, EUR, GBP, PKR, AED, SAR and more with the latest available exchange rate from the Frankfurter API. Free and no sign-up.">
+  <meta name="twitter:image" content="https://mmztools.github.io/mmz-logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/tools/tool-page.css">
+</head>
+<body>
+<header></header>
+<main class="tp">
+  <h1>Currency Converter</h1>
+  <p>Convert money between 11 currencies, including US dollar, Pakistani rupee, UAE dirham and Saudi riyal.</p>
+  <form class="tp-panel" id="toolForm" novalidate>
+    <div class="form-grid">
+      <div class="field"><label for="from">From currency</label><select id="from"><option selected>USD</option><option>EUR</option><option>GBP</option><option>PKR</option><option>AED</option><option>SAR</option><option>INR</option><option>CAD</option><option>AUD</option><option>JPY</option><option>CNY</option></select></div>
+      <div class="field"><label for="to">To currency</label><select id="to"><option>USD</option><option>EUR</option><option>GBP</option><option selected>PKR</option><option>AED</option><option>SAR</option><option>INR</option><option>CAD</option><option>AUD</option><option>JPY</option><option>CNY</option></select></div>
+    </div>
+    <div class="field"><label for="amount">Amount</label><input id="amount" type="number" min="0" step="any" inputmode="decimal" placeholder="Example: 100"></div>
+    <button class="action-btn">Get exchange rate</button>
+    <div id="out" role="status" aria-live="polite"></div>
+  </form>
+  <h2>About the rates</h2>
+  <p>Rates come from the Frankfurter public API and show the date they were published. They are reference rates, so the rate a bank, card or money exchanger gives you may be different.</p>
+  <p><a href="/index.html#tools">← All tools</a></p>
+</main>
+<footer></footer>
+<script src="/mmz-shared-layout.js"></script>
+<script>
+(() => {
+"use strict";
+const $ = id => document.getElementById(id);
+const show = html => { $("out").innerHTML = '<div class="result">' + html + '</div>'; };
+$("toolForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const a = $("from").value, b = $("to").value, v = Number($("amount").value);
+  if (!(v > 0)) return show("Enter an amount greater than zero.");
+  if (a === b) return show(v.toLocaleString() + " " + a + " = <b>" + v.toLocaleString() + " " + b + "</b>");
+  show("Fetching latest available rate…");
+  try {
+    const r = await fetch("https://api.frankfurter.dev/v2/rate/" + a + "/" + b);
+    if (!r.ok) throw Error("API request failed");
+    const d = await r.json();
+    if (!Number.isFinite(d.rate) || d.rate <= 0) throw Error("Invalid exchange rate");
+    show(v.toLocaleString() + " " + a + " = <b>" + (v * d.rate).toLocaleString(undefined, {maximumFractionDigits: 4}) + " " + b +
+      "</b><br><small>Rate: 1 " + a + " = " + d.rate + " " + b + " · Date: " + String(d.date).replace(/[^0-9-]/g, "") + "</small>");
+  } catch (err) {
+    show("Unable to retrieve exchange rates. Please try again later.");
+  }
+});
+})();
+</script>
+</body>
+</html>
