@@ -46,6 +46,7 @@ input[type=file]{position:absolute;width:1px;height:1px;opacity:0;overflow:hidde
 video{width:100%;max-height:65vh;object-fit:contain;background:#101f38}
 .preview-stage{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
 canvas.preview{display:block;width:100%;max-height:65vh;object-fit:contain;background:#eef2f7;border:1px solid #dce4ef;border-radius:12px;touch-action:pan-y}
+#editCanvas{touch-action:none;user-select:none;-webkit-user-select:none}
 .hint{font-size:13px;line-height:1.65;color:#53647c}
 .status{min-height:24px;color:#34445d;font-size:14px;line-height:1.5}
 .status.error{color:#a32929}.status.success{color:#14745c}
@@ -89,11 +90,9 @@ details p,details li{font-size:14px;line-height:1.75;color:#53647c}
 </div>
 <p class="hint">Camera access requires HTTPS and your permission. Large photos may take longer to process. Avoid closing this page while a scan is being prepared.</p>
 </section>
-
 <div class="steps" aria-label="Scanner steps">
 <div class="step active" id="stepCapture">1. Capture</div><div class="step" id="stepAdjust">2. Adjust</div><div class="step" id="stepEdit">3. Edit</div><div class="step" id="stepDownload">4. Download</div>
 </div>
-
 <section class="panel hidden" id="cameraPanel">
 <h2>Camera capture</h2>
 <div class="camera-box"><video id="camera" autoplay playsinline muted></video></div>
@@ -104,7 +103,6 @@ details p,details li{font-size:14px;line-height:1.75;color:#53647c}
 </div>
 <p class="hint">Place the page on a contrasting surface and keep all four corners visible. Live auto-capture is planned for a later release.</p>
 </section>
-
 <section class="panel hidden" id="editorPanel">
 <h2>Adjust document</h2>
 <div class="preview-stage">
@@ -119,7 +117,6 @@ details p,details li{font-size:14px;line-height:1.75;color:#53647c}
 </div>
 <div class="note">If automatic edge detection cannot identify the page, adjust the corner markers manually. OpenCV loads only when crop detection is requested.</div>
 </section>
-
 <section class="panel hidden" id="workPanel">
 <h2>Document editor</h2>
 <div class="preview-stage"><canvas id="mainCanvas" class="preview" aria-label="Current scanned page preview"></canvas></div>
@@ -133,7 +130,6 @@ details p,details li{font-size:14px;line-height:1.75;color:#53647c}
 <button class="btn" id="newPage">Add another page</button>
 </div>
 </section>
-
 <section class="panel" id="pagesPanel">
 <div class="actions" style="justify-content:space-between">
 <div><h2 style="margin:0">Your document</h2><div class="result-size" id="pageCount">0 pages added</div></div>
@@ -141,7 +137,6 @@ details p,details li{font-size:14px;line-height:1.75;color:#53647c}
 </div>
 <div class="page-list" id="pageList"><p class="hint">Your scanned pages will appear here.</p></div>
 </section>
-
 <section class="panel" id="exportPanel">
 <h2>Export and sharing</h2>
 <div class="grid2">
@@ -162,7 +157,6 @@ details p,details li{font-size:14px;line-height:1.75;color:#53647c}
 <p class="status" id="status" role="status" aria-live="polite">Ready. Add a photo or start the camera.</p>
 <p class="result-size" id="exportInfo"></p>
 </section>
-
 <section class="panel" id="specialPanel">
 <h2>Special modes</h2>
 <div class="grid2">
@@ -178,7 +172,6 @@ details p,details li{font-size:14px;line-height:1.75;color:#53647c}
 </div>
 <p class="hint">Passport and signature presets crop the current image to the selected aspect ratio. Exact photo-print dimensions and multi-copy sheets are planned for a later release.</p>
 </section>
-
 <section class="panel">
 <h2>How to use</h2>
 <ol><li>Capture a page with your camera or choose one or more photos.</li><li>Adjust the corners, crop and select a filter. Save each page to your document.</li><li>Reorder pages, choose a file name and download a PDF or JPG.</li></ol>
@@ -191,7 +184,6 @@ details p,details li{font-size:14px;line-height:1.75;color:#53647c}
 </section>
 </main>
 <footer id="mmz-shared-footer"></footer>
-
 <script>
 (()=>{"use strict";
 const $=id=>document.getElementById(id);
@@ -210,9 +202,9 @@ function openEditor(canvas,name="scan"){state.source=canvas;state.sourceName=nam
 function drawMagnifier(index,event){const box=$("magnifier"),mc=$("magnifierCanvas"),src=state.source;if(index<0||!src){box.style.display="none";return}const p=state.corners[index],ctx=mc.getContext("2d"),cx=p[0]*src.width,cy=p[1]*src.height,side=Math.min(src.width,src.height)*.22;ctx.clearRect(0,0,300,300);ctx.drawImage(src,Math.max(0,cx-side/2),Math.max(0,cy-side/2),side,side,0,0,300,300);ctx.strokeStyle="#d21f36";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(150,0);ctx.lineTo(150,300);ctx.moveTo(0,150);ctx.lineTo(300,150);ctx.stroke();box.style.display="block";box.style.left=Math.max(8,Math.min(innerWidth-158,event.clientX+18))+"px";box.style.top=Math.max(8,Math.min(innerHeight-158,event.clientY+18))+"px"}
 function drawEditor(){const c=$("editCanvas"),src=state.source;if(!src)return;const maxW=1000,scale=Math.min(1,maxW/src.width);c.width=Math.round(src.width*scale);c.height=Math.round(src.height*scale);const x=c.getContext("2d");x.drawImage(src,0,0,c.width,c.height);x.save();x.strokeStyle="#20a36b";x.lineWidth=Math.max(3,c.width/250);x.beginPath();state.corners.forEach((p,i)=>{const px=p[0]*c.width,py=p[1]*c.height;i?x.lineTo(px,py):x.moveTo(px,py)});x.closePath();x.stroke();state.corners.forEach((p,i)=>{const px=p[0]*c.width,py=p[1]*c.height;x.beginPath();x.arc(px,py,Math.max(9,c.width/65),0,Math.PI*2);x.fillStyle="#fff";x.fill();x.lineWidth=3;x.strokeStyle="#1d45a8";x.stroke();x.fillStyle="#17243a";x.font="bold 13px Arial";x.fillText(String(i+1),px+11,py-10)});x.restore()}
 let drag=-1,activeCorner=0;
-$("editCanvas").addEventListener("pointerdown",e=>{const r=e.currentTarget.getBoundingClientRect(),sx=$("editCanvas").width/r.width,sy=$("editCanvas").height/r.height,x=(e.clientX-r.left)*sx,y=(e.clientY-r.top)*sy;let best=Infinity;state.corners.forEach((p,i)=>{const d=Math.hypot(p[0]*$("editCanvas").width-x,p[1]*$("editCanvas").height-y);if(d<best){best=d;drag=i}});if(best>48)drag=-1;if(drag>=0){activeCorner=drag;e.currentTarget.setPointerCapture(e.pointerId)}});
+$("editCanvas").addEventListener("pointerdown",e=>{e.preventDefault();const r=e.currentTarget.getBoundingClientRect();let best=Infinity;drag=-1;state.corners.forEach((p,i)=>{const d=Math.hypot(p[0]*r.width-(e.clientX-r.left),p[1]*r.height-(e.clientY-r.top));if(d<best){best=d;drag=i}});if(best>35)drag=-1;if(drag>=0){activeCorner=drag;e.currentTarget.setPointerCapture(e.pointerId)}});
 $("editCanvas").addEventListener("keydown",e=>{const step=e.shiftKey?.01:.003,delta={ArrowLeft:[-step,0],ArrowRight:[step,0],ArrowUp:[0,-step],ArrowDown:[0,step]}[e.key];if(!delta)return;e.preventDefault();const p=state.corners[activeCorner];p[0]=Math.max(0,Math.min(1,p[0]+delta[0]));p[1]=Math.max(0,Math.min(1,p[1]+delta[1]));drawEditor()});
-$("editCanvas").addEventListener("pointermove",e=>{if(drag<0)return;const r=e.currentTarget.getBoundingClientRect();state.corners[drag]=[Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),Math.max(0,Math.min(1,(e.clientY-r.top)/r.height))];drawEditor();drawMagnifier(drag,e)});
+$("editCanvas").addEventListener("pointermove",e=>{if(drag<0)return;e.preventDefault();const r=e.currentTarget.getBoundingClientRect();state.corners[drag]=[Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),Math.max(0,Math.min(1,(e.clientY-r.top)/r.height))];drawEditor();drawMagnifier(drag,e)});
 ["pointerup","pointercancel","lostpointercapture"].forEach(ev=>$("editCanvas").addEventListener(ev,()=>{drag=-1;$("magnifier").style.display="none"}));
 function orderCorners(points){const sums=points.map(p=>p[0]+p[1]),diffs=points.map(p=>p[0]-p[1]);return [points[sums.indexOf(Math.min(...sums))],points[diffs.indexOf(Math.max(...diffs))],points[sums.indexOf(Math.max(...sums))],points[diffs.indexOf(Math.min(...diffs))]]}
 function warpWithCV(src,pts,cv){const ordered=orderCorners(pts.map(p=>[p[0]*src.width,p[1]*src.height]));const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);const w=Math.max(dist(ordered[0],ordered[1]),dist(ordered[3],ordered[2])),h=Math.max(dist(ordered[0],ordered[3]),dist(ordered[1],ordered[2]));const width=Math.max(1,Math.min(3000,Math.round(w))),height=Math.max(1,Math.min(4000,Math.round(h)));const input=cv.imread(src),srcPts=cv.matFromArray(4,1,cv.CV_32FC2,ordered.flat()),dstPts=cv.matFromArray(4,1,cv.CV_32FC2,[0,0,width-1,0,width-1,height-1,0,height-1]),M=cv.getPerspectiveTransform(srcPts,dstPts),out=new cv.Mat();cv.warpPerspective(input,out,M,new cv.Size(width,height),cv.INTER_CUBIC,cv.BORDER_REPLICATE);const c=document.createElement("canvas");c.width=width;c.height=height;cv.imshow(c,out);input.delete();srcPts.delete();dstPts.delete();M.delete();out.delete();return c}
