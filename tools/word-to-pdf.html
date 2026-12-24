@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101f38">
+  <title>Word to PDF Converter: DOCX to PDF Free | MMZ Tools</title>
+  <meta name="description" content="Convert a Word document (.docx) to PDF in your browser. Your file is not uploaded to our server. Free and no sign-up.">
+  <link rel="canonical" href="https://mmztools.github.io/tools/word-to-pdf.html">
+  <link rel="icon" type="image/png" href="/mmz-logo.png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="MMZ Tools">
+  <meta property="og:title" content="Word to PDF Converter: DOCX to PDF Free | MMZ Tools">
+  <meta property="og:description" content="Convert a Word document (.docx) to PDF in your browser. Your file is not uploaded to our server. Free and no sign-up.">
+  <meta property="og:url" content="https://mmztools.github.io/tools/word-to-pdf.html">
+  <meta property="og:image" content="https://mmztools.github.io/mmz-logo.png">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Word to PDF Converter: DOCX to PDF Free | MMZ Tools">
+  <meta name="twitter:description" content="Convert a Word document (.docx) to PDF in your browser. Your file is not uploaded to our server. Free and no sign-up.">
+  <meta name="twitter:image" content="https://mmztools.github.io/mmz-logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/tools/tool-page.css">
+</head>
+<body>
+<header></header>
+<main class="tp">
+  <h1>Word to PDF Converter</h1>
+  <p>Turn a .docx file into an A4 PDF. The conversion runs in your browser, so the document is not uploaded to an MMZ server.</p>
+  <form class="tp-panel" id="toolForm" novalidate>
+    <div class="field"><label for="docx">Choose a Word document (.docx)</label><input id="docx" type="file" accept=".docx"></div>
+    <button class="action-btn" id="go">Convert Word to PDF</button>
+    <div id="out" role="status" aria-live="polite"></div>
+  </form>
+  <h2>What to expect</h2>
+  <p>Text, headings, lists, tables and images usually convert well. Complex layouts, custom fonts, headers and footers may not look exactly like Word, so check the PDF before sending it. The old .doc format is not supported.</p>
+  <p>Need to scan a paper document? <a href="/tools/scanner.html">Open the Document Scanner</a>.</p>
+  <p><a href="/index.html#tools">← All tools</a></p>
+</main>
+<footer></footer>
+<script src="https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.2/html2pdf.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.5.1/dist/purify.min.js"></script>
+<script src="/mmz-shared-layout.js"></script>
+<script>
+(() => {
+"use strict";
+const $ = id => document.getElementById(id);
+const show = html => { $("out").innerHTML = '<div class="result">' + html + '</div>'; };
+$("toolForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const f = $("docx").files[0];
+  if (!f) return show("Select a .docx file first.");
+  if (!window.mammoth || !window.html2pdf || !window.DOMPurify) return show("Conversion libraries could not load. Check your internet connection.");
+  $("go").disabled = true;
+  show("Converting document...");
+  try {
+    const converted = await mammoth.convertToHtml({arrayBuffer: await f.arrayBuffer()});
+    const wrap = document.createElement("div");
+    wrap.style.cssText = "padding:28px;font-family:Arial;color:#111;font-size:12pt;line-height:1.5;box-sizing:border-box";
+    wrap.innerHTML = DOMPurify.sanitize(converted.value);
+    window.scrollTo({top: 0, behavior: "instant"});
+    await html2pdf().set({
+      margin: 12,
+      filename: f.name.replace(/\.docx$/i, "") + ".pdf",
+      image: {type: "jpeg", quality: .96},
+      html2canvas: {scale: 2, useCORS: true, scrollY: 0},
+      jsPDF: {unit: "mm", format: "a4", orientation: "portrait"},
+      pagebreak: {mode: ["css", "legacy"]}
+    }).from(wrap).save();
+    show("PDF generated. Check your downloads folder.");
+  } catch (err) {
+    show("Conversion failed. Try a different DOCX file.");
+  } finally {
+    $("go").disabled = false;
+  }
+});
+})();
+</script>
+</body>
+</html>
