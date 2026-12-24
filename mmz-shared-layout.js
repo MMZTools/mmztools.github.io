@@ -42,7 +42,9 @@
         <img src="${LOGO}" alt="MMZ Tools" class="mmz-logo">
       </a>
 
-      <nav class="mmz-nav" aria-label="Main navigation">
+      <button type="button" class="mmz-menu" aria-expanded="false" aria-controls="mmz-nav">☰ Menu</button>
+
+      <nav class="mmz-nav" id="mmz-nav" aria-label="Main navigation">
         ${navHTML}
       </nav>
     </header>
@@ -75,6 +77,15 @@
       </nav>
     </footer>
   `;
+
+  const menu = document.querySelector(".mmz-menu");
+  const nav = document.getElementById("mmz-nav");
+  const setMenu = open => {
+    menu.setAttribute("aria-expanded", String(open));
+    nav.classList.toggle("open", open);
+  };
+  menu.addEventListener("click", () => setMenu(menu.getAttribute("aria-expanded") !== "true"));
+  nav.addEventListener("click", e => { if (e.target.closest("a")) setMenu(false); });
 
   if (!document.getElementById("mmz-shared-layout-style")) {
     const style = document.createElement("style");
@@ -162,7 +173,32 @@
         margin: 0;
       }
 
+      .mmz-menu {
+        display: none;
+      }
+
       @media (max-width: 700px) {
+        .mmz-menu {
+          display: inline-flex;
+          align-items: center;
+          min-height: 44px;
+          padding: 0 14px;
+          border: 1px solid #cbd5e1;
+          border-radius: 10px;
+          background: #fff;
+          color: #17243a;
+          font: 700 13px "DM Sans", Arial, sans-serif;
+          cursor: pointer;
+        }
+
+        .mmz-header .mmz-nav {
+          display: none;
+        }
+
+        .mmz-header .mmz-nav.open {
+          display: flex;
+        }
+
         .mmz-header {
           flex-wrap: wrap;
           gap: 8px;
