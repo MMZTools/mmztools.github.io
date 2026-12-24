@@ -239,6 +239,7 @@ $("stopCamera").addEventListener("click",()=>{stopCamera();setStatus("Camera sto
 $("takePhoto").addEventListener("click",()=>{const v=$("camera"),c=document.createElement("canvas");if(!v.videoWidth){setStatus("Camera is not ready yet.","error");return}const scale=Math.min(1,2600/Math.max(v.videoWidth,v.videoHeight));c.width=Math.round(v.videoWidth*scale);c.height=Math.round(v.videoHeight*scale);c.getContext("2d").drawImage(v,0,0,c.width,c.height);openEditor(c,"Camera-Scan");stopCamera()});
 $("photoInput").addEventListener("change",async e=>{const files=[...e.target.files];e.target.value="";if(!files.length)return;state.queue=files.slice(1);setStatus(`${files.length} photo(s) selected. Adjust and save each page to continue.`);await processFile(files[0])});
 $("autoCrop").addEventListener("click",autoCrop);
+$("cropDocument").addEventListener("click",cropSource);
 $("useFull").addEventListener("click",()=>{state.current=state.source;show("editorPanel",false);show("workPanel");drawMain();setStep(3);setStatus("Full photo selected. Choose a filter and save.")});
 $("rotateSource").addEventListener("click",()=>{state.source=rotateCanvas(state.source);state.corners=[[.06,.06],[.94,.06],[.94,.94],[.06,.94]];drawEditor()});
 $("cancelEdit").addEventListener("click",()=>{show("editorPanel",false);setStep(1);setStatus("Editing cancelled.")});
