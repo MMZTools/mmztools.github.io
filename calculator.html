@@ -388,19 +388,14 @@
 </script>
   <meta property="og:image" content="https://mmztools.github.io/mmz-logo.png">
   <meta name="twitter:image" content="https://mmztools.github.io/mmz-logo.png">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/mmz-base.css">
 </head>
 <body>
-  <header class="site-header">
-    <a class="brand" href="index.html" aria-label="MMZ Tools home">
-  <img src="mmz-logo.png" alt="MMZ Tools" class="brand-logo">
-    </a>
-    <div class="header-actions">
-      <a class="header-link" href="index.html#tools">All Tools</a>
-      <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch color theme">Dark mode</button>
-    </div>
-  </header>
+  <header></header>
 
   <main>
+    <div class="theme-row" style="display:flex;justify-content:flex-end;margin-bottom:8px"><button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch color theme">Dark mode</button></div>
     <section class="intro" aria-labelledby="pageTitle">
       <p class="eyebrow">Everyday utility</p>
       <h1 id="pageTitle">Standard Calculator</h1>
@@ -459,9 +454,9 @@
     </section>
   </main>
 
-  <footer class="site-footer">
-    © <span id="year"></span> MMZ Tools. All rights reserved.
-  </footer>
+  <footer></footer>
+
+  <script src="/mmz-shared-layout.js"></script>
 
   <script>
     "use strict";
@@ -483,7 +478,7 @@
     let justEvaluated = false;
     let copyFeedbackTimer;
 
-    document.getElementById("year").textContent = new Date().getFullYear();
+    
 
     function prettyExpression(value) {
       return value.replace(/\*/g, " × ").replace(/\//g, " ÷ ")

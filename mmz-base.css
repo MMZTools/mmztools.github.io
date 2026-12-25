@@ -1,0 +1,12 @@
+/* MMZ Tools common baseline: the same font, colours and background on every page.
+   Load this last in <head> so it wins over page styles. */
+html body,html body .mmz-uc{font-family:"DM Sans",Arial,sans-serif}
+html h1,html h2,html h3,html body .mmz-uc h1,html body .mmz-uc h2,html body .mmz-uc h3{font-family:Manrope,"DM Sans",Arial,sans-serif}
+html:not([data-theme="dark"]) body{background-color:#fff;color:#17243a}
+html:not([data-theme="dark"]) h1,html:not([data-theme="dark"]) h2{color:#101f38}
+html:not([data-theme="dark"]) body .mmz-uc h1,html:not([data-theme="dark"]) body .mmz-uc h2{color:#101f38}
+/* Calculator: same light colours as the rest of the site, and a dark version of the shared header and footer. */
+html:not([data-theme="dark"]){--page:#fff;--ink:#17243a}
+[data-theme="dark"] .mmz-header,[data-theme="dark"] .mmz-footer{background:#121e30;border-color:#53647c}
+[data-theme="dark"] .mmz-nav a,[data-theme="dark"] .mmz-footer-links a,[data-theme="dark"] .mmz-copyright{color:#d2dced}
+[data-theme="dark"] .mmz-menu{background:#1b2a40;border-color:#53647c;color:#f5f8ff}
