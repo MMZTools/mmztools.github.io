@@ -101,7 +101,11 @@
         justify-content: space-between;
         gap: 16px;
         background: #fff;
-        border-bottom: 1px solid #e5ebf4;
+        border-bottom: 1px solid #e2e8f0;
+      }
+
+      .mmz-header {
+        box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05);
       }
 
       .mmz-brand {
@@ -128,9 +132,13 @@
         gap: 14px;
       }
 
+      .mmz-nav {
+        gap: 4px;
+      }
+
       .mmz-nav a,
       .mmz-footer-links a {
-        color: #46566f;
+        color: #475569;
         font: 600 12px "DM Sans", Arial, sans-serif;
         text-decoration: none;
         min-height: 40px;
@@ -138,32 +146,63 @@
         align-items: center;
       }
 
-      .mmz-nav a:hover,
+      .mmz-nav a {
+        color: #0f172a;
+        padding: 0 12px;
+        border-radius: 999px;
+        transition: background-color 0.15s, color 0.15s;
+      }
+
+      .mmz-footer-links a {
+        color: #1e3a8a;
+      }
+
+      .mmz-nav a:hover {
+        background: #f8fafc;
+        color: #0f172a;
+      }
+
       .mmz-footer-links a:hover {
-        color: #244db7;
+        color: #1d4ed8;
         text-decoration: underline;
+      }
+
+      .mmz-nav a[aria-current="page"] {
+        background: #f1f5f9;
+        font-weight: 800;
+      }
+
+      /* Homepage: highlight "Tools" while the tools section is the target */
+      html:has(#tools:target) .mmz-nav a[href$="#tools"] {
+        background: #f1f5f9;
+        font-weight: 800;
+      }
+
+      html:has(#tools:target) .mmz-nav a[href="/index.html"] {
+        background: transparent;
+        font-weight: 600;
       }
 
       .mmz-nav a:focus-visible,
       .mmz-footer-links a:focus-visible,
       .mmz-brand:focus-visible {
-        outline: 3px solid #315fd5;
+        outline: 3px solid #1d4ed8;
         outline-offset: 4px;
         border-radius: 3px;
       }
 
       .mmz-footer {
-        max-width: 1160px;
-        margin: 0 auto;
+        max-width: none;
+        margin: 0;
         min-height: 100px;
         flex-wrap: wrap;
-        border-top: 1px solid #e5ebf4;
+        border-top: 1px solid #e2e8f0;
         border-bottom: 0;
       }
 
       .mmz-copyright,
       .mmz-attribution {
-        color: #46566f;
+        color: #475569;
         font-size: 11px;
         line-height: 1.6;
       }
@@ -183,10 +222,10 @@
           align-items: center;
           min-height: 44px;
           padding: 0 14px;
-          border: 1px solid #cbd5e1;
+          border: 1px solid #e2e8f0;
           border-radius: 10px;
           background: #fff;
-          color: #17243a;
+          color: #0f172a;
           font: 700 13px "DM Sans", Arial, sans-serif;
           cursor: pointer;
         }
@@ -215,11 +254,12 @@
           width: 100%;
           min-width: 0;
           justify-content: center;
-          gap: 2px 12px;
+          gap: 2px 4px;
         }
 
         .mmz-nav a {
           font-size: 11px;
+          padding: 0 9px;
           white-space: nowrap;
         }
 

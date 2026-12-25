@@ -3,10 +3,12 @@
 html body,html body .mmz-uc{font-family:"DM Sans",Arial,sans-serif}
 /* Headings inside page content only, so the Word to PDF output is left alone. */
 html body main h1,html body main h2,html body main h3{font-family:Manrope,"DM Sans",Arial,sans-serif}
-html:not([data-theme="dark"]) body{background-color:#fff;color:#17243a}
-html:not([data-theme="dark"]) body main h1,html:not([data-theme="dark"]) body main h2{color:#101f38}
+/* Light palette. Everything here is skipped in dark mode. */
+html:not([data-theme="dark"]){--mmz-bg:#f8fafc;--mmz-surface:#fff;--mmz-line:#e2e8f0;--mmz-ink:#0f172a;--mmz-text:#475569;--mmz-field-line:#7c8aa0}
+html:not([data-theme="dark"]) body{background-color:var(--mmz-bg);color:var(--mmz-text)}
+html:not([data-theme="dark"]) body main h1,html:not([data-theme="dark"]) body main h2:not(.pricing-section h2){color:var(--mmz-ink)}
 /* Calculator: same light colours as the rest of the site, and a dark version of the shared header and footer. */
-html:not([data-theme="dark"]){--page:#fff;--ink:#17243a}
+html:not([data-theme="dark"]){--page:var(--mmz-bg);--ink:var(--mmz-ink)}
 [data-theme="dark"] .mmz-header,[data-theme="dark"] .mmz-footer{background:#121e30;border-color:#53647c}
 [data-theme="dark"] .mmz-nav a,[data-theme="dark"] .mmz-footer-links a,[data-theme="dark"] .mmz-copyright{color:#d2dced}
 [data-theme="dark"] .mmz-menu{background:#1b2a40;border-color:#53647c;color:#f5f8ff}
@@ -45,3 +47,9 @@ html body:not(.home) main:not(#_) h1{font-family:Manrope,"DM Sans",Arial,sans-se
 html body .calculator-card ~ *,html body:has(.calculator-card) .intro p{margin-left:0;margin-right:0}
 html body:has(.calculator-card) .calculator-card,html body:has(.calculator-card) .history{margin-left:auto;margin-right:auto}
 html body:has(.calculator-card) .history{box-sizing:border-box;width:100%}
+/* Inputs need a border that is visible against white. */
+html:not([data-theme="dark"]) body main .field input,html:not([data-theme="dark"]) body main .field select{border-color:var(--mmz-field-line)}
+/* Dark mode: hover and current page in the shared navigation */
+[data-theme="dark"] .mmz-header .mmz-nav a:hover,[data-theme="dark"] .mmz-header .mmz-nav a[aria-current]{background:#1b2a40;color:#fff}
+/* Small grey text that falls below 4.5:1 on the light background */
+html:not([data-theme="dark"]) body main .policy-updated,html:not([data-theme="dark"]) body main .policy-updated strong,html:not([data-theme="dark"]) body main .policy-note p,html:not([data-theme="dark"]) body main .policy-note strong,html:not([data-theme="dark"]) body main .intro,html:not([data-theme="dark"]) body main .updated,html:not([data-theme="dark"]) body main .bottom-links{color:var(--mmz-text)}
