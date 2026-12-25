@@ -236,6 +236,10 @@
 
         .mmz-header .mmz-nav.open {
           display: flex;
+          flex-direction: row;
+          flex-wrap: nowrap;
+          justify-content: space-between;
+          gap: 0;
         }
 
         .mmz-header {
@@ -258,8 +262,11 @@
         }
 
         .mmz-nav a {
-          font-size: 11px;
-          padding: 0 9px;
+          font-size: clamp(9px, 2.6vw, 13px);
+          min-height: 44px;
+          padding: 0 clamp(2px, 0.9vw, 4px);
+          justify-content: center;
+          border-radius: 8px;
           white-space: nowrap;
         }
 
