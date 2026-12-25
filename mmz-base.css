@@ -1,12 +1,47 @@
 /* MMZ Tools common baseline: the same font, colours and background on every page.
    Load this last in <head> so it wins over page styles. */
 html body,html body .mmz-uc{font-family:"DM Sans",Arial,sans-serif}
-html h1,html h2,html h3,html body .mmz-uc h1,html body .mmz-uc h2,html body .mmz-uc h3{font-family:Manrope,"DM Sans",Arial,sans-serif}
+/* Headings inside page content only, so the Word to PDF output is left alone. */
+html body main h1,html body main h2,html body main h3{font-family:Manrope,"DM Sans",Arial,sans-serif}
 html:not([data-theme="dark"]) body{background-color:#fff;color:#17243a}
-html:not([data-theme="dark"]) h1,html:not([data-theme="dark"]) h2{color:#101f38}
-html:not([data-theme="dark"]) body .mmz-uc h1,html:not([data-theme="dark"]) body .mmz-uc h2{color:#101f38}
+html:not([data-theme="dark"]) body main h1,html:not([data-theme="dark"]) body main h2{color:#101f38}
 /* Calculator: same light colours as the rest of the site, and a dark version of the shared header and footer. */
 html:not([data-theme="dark"]){--page:#fff;--ink:#17243a}
 [data-theme="dark"] .mmz-header,[data-theme="dark"] .mmz-footer{background:#121e30;border-color:#53647c}
 [data-theme="dark"] .mmz-nav a,[data-theme="dark"] .mmz-footer-links a,[data-theme="dark"] .mmz-copyright{color:#d2dced}
 [data-theme="dark"] .mmz-menu{background:#1b2a40;border-color:#53647c;color:#f5f8ff}
+
+/* ---------- Phase 2: one page structure. The homepage (body.home) keeps its own layout. ---------- */
+/* Same page title everywhere */
+html body:not(.home) main:not(#_) h1{font-size:clamp(28px,6vw,40px);font-weight:800;line-height:1.15;letter-spacing:-.6px;text-align:left;margin:0 0 12px}
+
+/* Plain title area instead of boxed or gradient banners */
+html body .about-hero,html body .policy-hero,html body .scanner-wrap .hero{display:block;min-height:0;background:none;border:0;border-radius:0;box-shadow:none}
+html body .scanner-wrap .hero{max-width:none;margin:0 0 20px;padding:0}
+
+/* Three column widths: simple tools 640, reading pages 760, large tools 1040. 16px side gap on phones. */
+html body main.tp:not(#_),html body:not(.home) main:not([class]):not(#_){margin:32px auto 56px}
+html body:has(.calculator-card) main:not(#_){width:min(640px,calc(100% - 32px));padding:0}
+html body:has(.calculator-card) .intro{text-align:left}
+html body main.tp:not(#_){width:min(640px,calc(100% - 32px))}
+html body:has(.about-hero) main:not(#_),html body:has(.policy-hero) main:not(#_){margin:0;width:100%;max-width:none}
+html body .about-hero,html body .policy-hero{margin:0;padding:32px 16px 0}
+html body .about-content,html body .policy-content{padding:32px 16px 56px}
+html body .about-hero-inner,html body .about-content,html body .policy-hero-inner,html body .policy-content{box-sizing:content-box;max-width:760px;margin:0 auto}
+html body:has(.contact-card) main:not(#_),html body:has(article.content) main:not(#_),html body main.legal-wrap{box-sizing:border-box;width:min(760px,calc(100% - 32px));max-width:none;margin:32px auto 56px;padding:0}
+html body .contact-card{width:100%;max-width:none;margin:0;padding:0;border:0;box-shadow:none;background:none}
+html body main.weather-page,html body main.scanner-wrap,html body .mmz-uc main.container{box-sizing:border-box;width:min(1040px,calc(100% - 32px));max-width:none;margin:32px auto 56px;padding:0}
+
+/* Same main buttons */
+html body main .action-btn,html body main .btn,html body main .file-label,html body .mmz-uc .btn{min-height:46px;border-radius:10px}
+html body main .action-btn{background:#1d45a8;font-size:14px}
+
+/* Same way back from every tool */
+.mmz-back{margin:28px 0 0;font-size:14px}
+.mmz-back a{color:#1d45a8}
+[data-theme="dark"] .mmz-back a{color:#9db9ff}
+html body{margin:0}
+html body:not(.home) main:not(#_) h1{font-family:Manrope,"DM Sans",Arial,sans-serif}
+html body .calculator-card ~ *,html body:has(.calculator-card) .intro p{margin-left:0;margin-right:0}
+html body:has(.calculator-card) .calculator-card,html body:has(.calculator-card) .history{margin-left:auto;margin-right:auto}
+html body:has(.calculator-card) .history{box-sizing:border-box;width:100%}
