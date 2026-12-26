@@ -53,3 +53,12 @@ html:not([data-theme="dark"]) body main .field input,html:not([data-theme="dark"
 [data-theme="dark"] .mmz-header .mmz-nav a:hover,[data-theme="dark"] .mmz-header .mmz-nav a[aria-current]{background:#1b2a40;color:#fff}
 /* Small grey text that falls below 4.5:1 on the light background */
 html:not([data-theme="dark"]) body main .policy-updated,html:not([data-theme="dark"]) body main .policy-updated strong,html:not([data-theme="dark"]) body main .policy-note p,html:not([data-theme="dark"]) body main .policy-note strong,html:not([data-theme="dark"]) body main .intro,html:not([data-theme="dark"]) body main .updated,html:not([data-theme="dark"]) body main .bottom-links{color:var(--mmz-text)}
+
+/* Breadcrumb on tool pages */
+.mmz-crumbs{grid-column:1/-1;text-align:left;margin:0 0 12px}
+.mmz-crumbs ol{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:0;padding:0;font-size:14px}
+.mmz-crumbs li{margin:0;color:#475569}
+.mmz-crumbs li+li::before{content:"/";margin-right:8px;color:#94a3b8}
+.mmz-crumbs a{color:#1d45a8;text-decoration:underline}
+[data-theme="dark"] .mmz-crumbs li{color:#cbd5e1}
+[data-theme="dark"] .mmz-crumbs a{color:#93c5fd}
