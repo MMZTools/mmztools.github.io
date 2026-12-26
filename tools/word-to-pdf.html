@@ -24,6 +24,11 @@
   <link rel="stylesheet" href="/styles.css">
   <link rel="stylesheet" href="/tools/tool-page.css">
   <link rel="stylesheet" href="/mmz-base.css">
+  <style>
+    /* Used only for Urdu/Arabic letters, so the PDF measures and draws them with one font. */
+    @font-face{font-family:"MMZ Urdu";font-weight:400;src:url("https://cdn.jsdelivr.net/npm/@fontsource/noto-naskh-arabic@6.0.0/files/noto-naskh-arabic-arabic-400-normal.woff2") format("woff2");unicode-range:U+0590-08FF,U+FB1D-FDFF,U+FE70-FEFC}
+    @font-face{font-family:"MMZ Urdu";font-weight:700;src:url("https://cdn.jsdelivr.net/npm/@fontsource/noto-naskh-arabic@6.0.0/files/noto-naskh-arabic-arabic-700-normal.woff2") format("woff2");unicode-range:U+0590-08FF,U+FB1D-FDFF,U+FE70-FEFC}
+  </style>
 </head>
 <body>
 <header></header>
@@ -56,13 +61,54 @@ $("toolForm").addEventListener("submit", async e => {
   if (!f) return show("Select a .docx file first.");
   if (!window.mammoth || !window.html2pdf || !window.DOMPurify) return show("Conversion libraries could not load. Check your internet connection.");
   $("go").disabled = true;
+  let restoreCanvas = () => {};
   show("Converting document...");
   try {
     const converted = await mammoth.convertToHtml({arrayBuffer: await f.arrayBuffer()});
     const wrap = document.createElement("div");
-    wrap.style.cssText = "padding:28px;font-family:Arial;color:#111;font-size:12pt;line-height:1.5;box-sizing:border-box";
+    wrap.style.cssText = "padding:28px;font-family:'MMZ Urdu',Arial;color:#111;font-size:12pt;line-height:1.5;box-sizing:border-box";
     wrap.innerHTML = DOMPurify.sanitize(converted.value);
+    const rtl = /[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFC]/;
+    if (rtl.test(wrap.textContent)) {
+      // Paragraphs that start in Urdu or Arabic read right to left.
+      wrap.querySelectorAll("p,li,h1,h2,h3,h4,h5,h6,td,th,ul,ol").forEach(el => el.setAttribute("dir", "auto"));
+      // html2canvas always draws list dots on the left, so write them as text for Urdu bullet points.
+      wrap.querySelectorAll("ul > li").forEach(li => {
+        if (/^[^A-Za-z\u0590-\u08FF]*[\u0590-\u08FF]/.test(li.textContent)) {
+          li.style.listStyle = "none";
+          li.prepend("• ");
+        }
+      });
+      // Give every word its own element so the spaces between words stay where they belong.
+      wrap.querySelectorAll("p,li,h1,h2,h3,h4,h5,h6,td,th").forEach(block => {
+        if (!rtl.test(block.textContent)) return;
+        const walker = document.createTreeWalker(block, NodeFilter.SHOW_TEXT), nodes = [];
+        while (walker.nextNode()) nodes.push(walker.currentNode);
+        nodes.forEach(node => {
+          if (node.parentElement.dataset.word) return;
+          node.replaceWith(...node.textContent.split(/(\s+)/).filter(Boolean).map(part => {
+            if (/^\s+$/.test(part)) return document.createTextNode(part);
+            const span = document.createElement("span");
+            span.dataset.word = "1";
+            span.textContent = part;
+            return span;
+          }));
+        });
+      });
+      await Promise.all(["400", "700"].map(w => document.fonts.load(w + " 16px 'MMZ Urdu'", "اردو"))).catch(() => {});
+    }
     window.scrollTo({top: 0, behavior: "instant"});
+    // html2canvas draws text left-to-right, which puts Urdu punctuation on the wrong side.
+    const proto = CanvasRenderingContext2D.prototype, fillText = proto.fillText;
+    proto.fillText = function (text, ...rest) {
+      if (!rtl.test(text)) return fillText.call(this, text, ...rest);
+      this.save();
+      this.direction = "rtl";
+      this.textAlign = "left";
+      fillText.call(this, text, ...rest);
+      this.restore();
+    };
+    restoreCanvas = () => { proto.fillText = fillText; };
     await html2pdf().set({
       margin: 12,
       filename: f.name.replace(/\.docx$/i, "") + ".pdf",
@@ -75,6 +121,7 @@ $("toolForm").addEventListener("submit", async e => {
   } catch (err) {
     show("Conversion failed. Try a different DOCX file.");
   } finally {
+    restoreCanvas();
     $("go").disabled = false;
   }
 });
