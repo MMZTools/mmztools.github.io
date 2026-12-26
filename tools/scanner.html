@@ -132,7 +132,7 @@ details p,details li{font-size:14px;line-height:1.75;color:#53647c}
 <button class="btn" id="rotateSource">Rotate 90°</button>
 <button class="btn" id="cancelEdit">Cancel</button>
 </div>
-<div class="note">If automatic edge detection cannot identify the page, adjust the corner markers manually. OpenCV loads only when crop detection is requested.</div>
+<div class="note">If automatic edge detection cannot identify the page, adjust the corner markers manually. Corners are detected automatically when you add a photo. The first time, this downloads the OpenCV library (several MB).</div>
 </section>
 <section class="panel hidden" id="workPanel">
 <h2>Document editor</h2>
@@ -238,7 +238,52 @@ $("editCanvas").addEventListener("pointermove",e=>{if(drag<0)return;e.preventDef
 ["pointerup","pointercancel","lostpointercapture"].forEach(ev=>$("editCanvas").addEventListener(ev,()=>{drag=-1;$("magnifier").style.display="none"}));
 function orderCorners(points){const sums=points.map(p=>p[0]+p[1]),diffs=points.map(p=>p[0]-p[1]);return [points[sums.indexOf(Math.min(...sums))],points[diffs.indexOf(Math.max(...diffs))],points[sums.indexOf(Math.max(...sums))],points[diffs.indexOf(Math.min(...diffs))]]}
 function warpWithCV(src,pts,cv){const ordered=orderCorners(pts.map(p=>[p[0]*src.width,p[1]*src.height]));const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);const w=Math.max(dist(ordered[0],ordered[1]),dist(ordered[3],ordered[2])),h=Math.max(dist(ordered[0],ordered[3]),dist(ordered[1],ordered[2]));const width=Math.max(1,Math.min(3000,Math.round(w))),height=Math.max(1,Math.min(4000,Math.round(h)));const input=cv.imread(src),srcPts=cv.matFromArray(4,1,cv.CV_32FC2,ordered.flat()),dstPts=cv.matFromArray(4,1,cv.CV_32FC2,[0,0,width-1,0,width-1,height-1,0,height-1]),M=cv.getPerspectiveTransform(srcPts,dstPts),out=new cv.Mat();cv.warpPerspective(input,out,M,new cv.Size(width,height),cv.INTER_CUBIC,cv.BORDER_REPLICATE);const c=document.createElement("canvas");c.width=width;c.height=height;cv.imshow(c,out);input.delete();srcPts.delete();dstPts.delete();M.delete();out.delete();return c}
-async function autoCrop(){if(!state.source)return;try{setStatus("Loading document edge detection…");const {cv}=await loadCV();const src=cv.imread(state.source),gray=new cv.Mat(),blur=new cv.Mat(),edges=new cv.Mat(),contours=new cv.MatVector(),hierarchy=new cv.Mat();cv.cvtColor(src,gray,cv.COLOR_RGBA2GRAY);cv.GaussianBlur(gray,blur,new cv.Size(5,5),0);cv.Canny(blur,edges,50,150);cv.findContours(edges,contours,hierarchy,cv.RETR_LIST,cv.CHAIN_APPROX_SIMPLE);let best=null,bestArea=0;for(let i=0;i<contours.size();i++){const cnt=contours.get(i),peri=cv.arcLength(cnt,true),approx=new cv.Mat();cv.approxPolyDP(cnt,approx,.02*peri,true);if(approx.rows===4){const area=Math.abs(cv.contourArea(approx));if(area>bestArea){bestArea=area;best=[];for(let j=0;j<4;j++)best.push([approx.data32S[j*2]/src.cols,approx.data32S[j*2+1]/src.rows])}}cnt.delete();approx.delete()}src.delete();gray.delete();blur.delete();edges.delete();contours.delete();hierarchy.delete();if(best&&bestArea>state.source.width*state.source.height*.12){state.corners=orderCorners(best);drawEditor();setStatus("Document edges detected. Review the corners and crop.","success")}else setStatus("No clear page outline found. Adjust the four corners manually.","error")}catch(e){setStatus((e.message||"Auto detection failed.")+" You can still adjust corners manually.","error")}}
+// Find the four corners of the page. Works on a small copy, which is faster and ignores fine print.
+function findPage(photo,cv){
+  const k=Math.min(1,800/Math.max(photo.width,photo.height)),small=document.createElement("canvas");
+  small.width=Math.round(photo.width*k);small.height=Math.round(photo.height*k);
+  small.getContext("2d").drawImage(photo,0,0,small.width,small.height);
+  const src=cv.imread(small),gray=new cv.Mat(),blur=new cv.Mat(),mask=new cv.Mat(),kernel=cv.Mat.ones(5,5,cv.CV_8U);
+  const total=small.width*small.height;let best=null,bestArea=total*.15;
+  const search=()=>{
+    const contours=new cv.MatVector(),hierarchy=new cv.Mat();
+    cv.findContours(mask,contours,hierarchy,cv.RETR_LIST,cv.CHAIN_APPROX_SIMPLE);
+    for(let i=0;i<contours.size();i++){
+      const cnt=contours.get(i),hull=new cv.Mat(),approx=new cv.Mat();cv.convexHull(cnt,hull);
+      const peri=cv.arcLength(hull,true);
+      for(const eps of [.02,.035,.05]){
+        cv.approxPolyDP(hull,approx,eps*peri,true);
+        if(approx.rows!==4)continue;
+        const area=Math.abs(cv.contourArea(approx));
+        // An outline that covers the whole photo is the photo's own edge, not the page.
+        if(area>bestArea&&area<total*.97){bestArea=area;best=[0,1,2,3].map(j=>[approx.data32S[j*2]/small.width,approx.data32S[j*2+1]/small.height])}
+        break;
+      }
+      cnt.delete();hull.delete();approx.delete();
+    }
+    contours.delete();hierarchy.delete();
+  };
+  try{
+    cv.cvtColor(src,gray,cv.COLOR_RGBA2GRAY);cv.GaussianBlur(gray,blur,new cv.Size(5,5),0);
+    // First look for edges, then for a bright sheet on a darker surface.
+    for(const [low,high] of [[50,150],[20,60]]){cv.Canny(blur,mask,low,high);cv.dilate(mask,mask,kernel);search()}
+    cv.threshold(blur,mask,0,255,cv.THRESH_BINARY+cv.THRESH_OTSU);cv.morphologyEx(mask,mask,cv.MORPH_CLOSE,kernel);search();
+  }finally{src.delete();gray.delete();blur.delete();mask.delete();kernel.delete()}
+  return best;
+}
+async function autoCrop(){
+  const photo=state.source;if(!photo)return;
+  // If the user moves a corner or changes photo while this is running, leave their choice alone.
+  const before=JSON.stringify(state.corners),stale=()=>state.source!==photo||$("editorPanel").classList.contains("hidden")||JSON.stringify(state.corners)!==before;
+  try{
+    setStatus("Finding the page corners…");
+    const {cv}=await loadCV();await new Promise(r=>setTimeout(r,30));
+    if(stale())return;
+    const found=findPage(photo,cv);
+    if(found){state.corners=orderCorners(found);drawEditor();setStatus("Page corners detected. Check them, then press Crop & straighten.","success")}
+    else setStatus("No clear page outline found. Adjust the four corners manually.","error");
+  }catch(e){if(!stale())setStatus((e.message||"Auto detection failed.")+" You can still adjust corners manually.","error")}
+}
 async function cropSource(){try{setStatus("Straightening document…");const {cv}=await loadCV();const out=warpWithCV(state.source,state.corners,cv);if(state.cnicSide){keepCnic(out);return}state.current=out;show("editorPanel",false);show("workPanel");drawMain();setStep(3);setStatus("Crop complete. Choose a mode and save the page.","success")}catch(e){setStatus(e.message||"Could not crop the image.","error")}}
 // ---- Scan modes. Everything below works on a copy; the photo itself is never changed. ----
 // Estimate the colour of the blank paper everywhere on the page, so shadows and uneven light can be removed.
@@ -248,8 +293,16 @@ function paperMap(src){
   const x=c.getContext("2d",{willReadFrequently:true});x.drawImage(src,0,0,w,h);
   const d=x.getImageData(0,0,w,h).data;
   const pass=(a,r,pick)=>{const run=(inp,dx,dy)=>{const out=new Float32Array(w*h);for(let y=0;y<h;y++)for(let i=0;i<w;i++){let v=pick===null?0:inp[y*w+i],n=0;for(let t=-r;t<=r;t++){const u=Math.min(w-1,Math.max(0,i+t*dx)),q=Math.min(h-1,Math.max(0,y+t*dy)),p=inp[q*w+u];if(pick===null){v+=p;n++}else v=pick(v,p)}out[y*w+i]=pick===null?v/n:v}return out};return run(run(a,1,0),0,1)};
-  return [0,1,2].map(ch=>{let a=new Float32Array(w*h);for(let i=0;i<a.length;i++)a[i]=d[i*4+ch];
-    a=pass(pass(pass(a,4,Math.max),4,Math.min),6,null);return {a,w,h}});
+  const solid=[0,1,2].map(ch=>{let a=new Float32Array(w*h);for(let i=0;i<a.length;i++)a[i]=d[i*4+ch];return pass(pass(a,4,Math.max),4,Math.min)});
+  const map=solid.map(a=>({a:pass(a,6,null),w,h}));
+  // Mark photos and coloured pictures: after text is removed they are still much darker or more colourful than the paper.
+  const lum=new Float32Array(w*h),chroma=new Float32Array(w*h);
+  for(let i=0;i<w*h;i++){const r=solid[0][i],g=solid[1][i],b=solid[2][i],hi=Math.max(r,g,b);lum[i]=.299*r+.587*g+.114*b;chroma[i]=hi?(hi-Math.min(r,g,b))/hi:0}
+  const at=(a,q)=>a.slice().sort((x,y)=>x-y)[Math.floor(a.length*q)],paperLum=at(lum,.75),paperChroma=at(chroma,.5);
+  const picture=new Float32Array(w*h);
+  for(let i=0;i<w*h;i++)picture[i]=chroma[i]>paperChroma+.3||lum[i]<paperLum*.3?1:0;
+  map.picture=pass(pass(picture,2,Math.max),2,null);
+  return map;
 }
 function otsu(gray){const hist=new Array(256).fill(0);for(let i=0;i<gray.length;i++)hist[gray[i]]++;let total=gray.length,sum=0;for(let i=0;i<256;i++)sum+=i*hist[i];let wb=0,sb=0,best=0,level=170;for(let i=0;i<256;i++){wb+=hist[i];if(!wb)continue;const wf=total-wb;if(!wf)break;sb+=i*hist[i];const between=wb*wf*Math.pow(sb/wb-(sum-sb)/wf,2);if(between>best){best=between;level=i}}return level}
 function sharpen(d,w,h,amount){const lum=new Uint8ClampedArray(w*h);for(let i=0,p=0;p<lum.length;i+=4,p++)lum[p]=.299*d[i]+.587*d[i+1]+.114*d[i+2];
@@ -264,7 +317,7 @@ function applyFilter(src,dst,mode){
   // Typical brightness of the paper. Very dark areas (photos, filled boxes) are not treated as shadow.
   const lumMap=Array.from(map[0].a,(v,i)=>.299*v+.587*map[1].a[i]+.114*map[2].a[i]);
   const paper=Math.max(60,lumMap.slice().sort((a,b)=>a-b)[Math.floor(lumMap.length*.75)]),floor=paper*.45;
-  const gray=mode==="bw"?new Uint8ClampedArray(w*h):null;
+  const gray=mode==="bw"?new Uint8ClampedArray(w*h):null,photo=gray&&new Uint8ClampedArray(w*h);
   const bg=[0,0,0];
   for(let y=0,i=0,p=0;y<h;y++){
     const fy=Math.max(0,Math.min(mh-1,(y+.5)*mh/h-.5)),y0=Math.floor(fy),y1=Math.min(mh-1,y0+1),ty=fy-y0;
@@ -272,20 +325,27 @@ function applyFilter(src,dst,mode){
       const fx=Math.max(0,Math.min(mw-1,(x+.5)*mw/w-.5)),x0=Math.floor(fx),x1=Math.min(mw-1,x0+1),tx=fx-x0;
       for(let c=0;c<3;c++){const a=map[c].a;bg[c]=Math.max(floor,(a[y0*mw+x0]*(1-tx)+a[y0*mw+x1]*tx)*(1-ty)+(a[y1*mw+x0]*(1-tx)+a[y1*mw+x1]*tx)*ty)}
       const L=.299*bg[0]+.587*bg[1]+.114*bg[2];
+      const pm=map.picture,keep=(pm[y0*mw+x0]*(1-tx)+pm[y0*mw+x1]*tx)*(1-ty)+(pm[y1*mw+x0]*(1-tx)+pm[y1*mw+x1]*tx)*ty;
+      const o0=d[i],o1=d[i+1],o2=d[i+2];
       if(mode==="lighten"){const g=1+(Math.min(2.2,235/L)-1)*.6;for(let c=0;c<3;c++)d[i+c]=255*Math.pow(clamp(d[i+c]*g)/255,.85)}
       else if(mode==="noshadow"){const g=Math.min(2.5,232/L);for(let c=0;c<3;c++)d[i+c]=clamp(d[i+c]*g)}
       else if(mode==="bw"){gray[p]=(.299*d[i]+.587*d[i+1]+.114*d[i+2])*255/L}
       else{ // enhance and magic: make the paper white, then stretch contrast
         const v0=d[i]*255/bg[0],v1=d[i+1]*255/bg[1],v2=d[i+2]*255/bg[2];
         const black=mode==="enhance"?55:25,white=mode==="enhance"?215:232,sat=mode==="enhance"?.9:1.35;
-        const r=(v0-black)*255/(white-black),g=(v1-black)*255/(white-black),b=(v2-black)*255/(white-black),l=.299*r+.587*g+.114*b;
+        // The curve after stretching makes thin print and handwriting darker while the paper stays white.
+        const ink=v=>255*Math.pow(clamp((v-black)*255/(white-black))/255,1.7);
+        const r=ink(v0),g=ink(v1),b=ink(v2),l=.299*r+.587*g+.114*b;
         d[i]=clamp(l+(r-l)*sat);d[i+1]=clamp(l+(g-l)*sat);d[i+2]=clamp(l+(b-l)*sat)}
+      // Inside a photo keep the original colours.
+      if(keep>0){if(mode==="bw")photo[p]=keep*255;else{d[i]+=(o0-d[i])*keep;d[i+1]+=(o1-d[i+1])*keep;d[i+2]+=(o2-d[i+2])*keep}}
     }
   }
   if(mode==="bw"){const t=Math.max(150,Math.min(215,otsu(gray)+10));
     for(let p=0,i=0;p<gray.length;p++,i+=4){let v=clamp((gray[p]-t)*9+128);
       // Remove single dark specks (noise).
       if(v<128&&p>w&&p<gray.length-w&&gray[p-1]>t&&gray[p+1]>t&&gray[p-w]>t&&gray[p+w]>t)v=255;
+      if(photo[p]){const k=photo[p]/255;v=v*(1-k)+(.299*d[i]+.587*d[i+1]+.114*d[i+2])*k}
       d[i]=d[i+1]=d[i+2]=v}}
   else if(mode==="enhance")sharpen(d,w,h,.9);
   else if(mode==="magic")sharpen(d,w,h,.6);
@@ -345,7 +405,7 @@ function deletePage(i){if(!confirm(`Delete page ${i+1}?`))return;cancelReplace()
 function renamePage(i){const v=prompt("Enter page name:",state.pages[i].name);if(v&&v.trim()){state.pages[i].name=v.trim().slice(0,80);renderPages()}}
 function clearAll(){if(!state.pages.length)return;if(!confirm("Clear all scanned pages? This cannot be undone."))return;state.pages=[];state.current=null;state.replaceIndex=null;renderPages();show("workPanel",false);show("editorPanel",false);setStep(1);setStatus("All pages cleared.")}
 function rotateCanvas(src){const c=document.createElement("canvas");c.width=src.height;c.height=src.width;const x=c.getContext("2d");x.translate(c.width/2,c.height/2);x.rotate(Math.PI/2);x.drawImage(src,-src.width/2,-src.height/2);return c}
-async function processFile(file){try{const c=await canvasFromFile(file);openEditor(c,file.name)}catch(e){setStatus(e.message,"error")}}
+async function processFile(file){try{const c=await canvasFromFile(file);openEditor(c,file.name);autoCrop()}catch(e){setStatus(e.message,"error")}}
 function getTarget(){const v=$("targetSize").value;if(v==="0")return 0;if(v==="custom")return Math.max(20,Number($("customSize").value)||200);return Number(v)}
 function setProgress(v){show("progress",true);$("progressBar").style.width=v+"%"}
 function downloadBlob(blob,name){const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000)}
@@ -364,7 +424,7 @@ function applyPreset(){if(!state.source){setStatus("Open a photo first, then app
 $("startCamera").addEventListener("click",()=>{state.replaceIndex=null;startCamera()});
 $("switchCamera").addEventListener("click",()=>{state.facing=state.facing==="environment"?"user":"environment";startCamera()});
 $("stopCamera").addEventListener("click",()=>{stopCamera();setStatus("Camera stopped.")});
-$("takePhoto").addEventListener("click",()=>{const v=$("camera"),c=document.createElement("canvas");if(!v.videoWidth){setStatus("Camera is not ready yet.","error");return}const scale=Math.min(1,2600/Math.max(v.videoWidth,v.videoHeight));c.width=Math.round(v.videoWidth*scale);c.height=Math.round(v.videoHeight*scale);c.getContext("2d").drawImage(v,0,0,c.width,c.height);openEditor(c,"Camera-Scan");stopCamera()});
+$("takePhoto").addEventListener("click",()=>{const v=$("camera"),c=document.createElement("canvas");if(!v.videoWidth){setStatus("Camera is not ready yet.","error");return}const scale=Math.min(1,2600/Math.max(v.videoWidth,v.videoHeight));c.width=Math.round(v.videoWidth*scale);c.height=Math.round(v.videoHeight*scale);c.getContext("2d").drawImage(v,0,0,c.width,c.height);openEditor(c,"Camera-Scan");stopCamera();autoCrop()});
 $("photoInput").addEventListener("change",async e=>{const files=[...e.target.files];e.target.value="";if(!files.length)return;state.replaceIndex=null;state.queue=files.slice(1);setStatus(`${files.length} photo(s) selected. Adjust and save each page to continue.`);await processFile(files[0])});
 $("autoCrop").addEventListener("click",autoCrop);
 $("cropDocument").addEventListener("click",cropSource);
