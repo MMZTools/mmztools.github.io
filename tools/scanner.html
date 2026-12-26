@@ -248,8 +248,16 @@ function paperMap(src){
   const x=c.getContext("2d",{willReadFrequently:true});x.drawImage(src,0,0,w,h);
   const d=x.getImageData(0,0,w,h).data;
   const pass=(a,r,pick)=>{const run=(inp,dx,dy)=>{const out=new Float32Array(w*h);for(let y=0;y<h;y++)for(let i=0;i<w;i++){let v=pick===null?0:inp[y*w+i],n=0;for(let t=-r;t<=r;t++){const u=Math.min(w-1,Math.max(0,i+t*dx)),q=Math.min(h-1,Math.max(0,y+t*dy)),p=inp[q*w+u];if(pick===null){v+=p;n++}else v=pick(v,p)}out[y*w+i]=pick===null?v/n:v}return out};return run(run(a,1,0),0,1)};
-  return [0,1,2].map(ch=>{let a=new Float32Array(w*h);for(let i=0;i<a.length;i++)a[i]=d[i*4+ch];
-    a=pass(pass(pass(a,4,Math.max),4,Math.min),6,null);return {a,w,h}});
+  const solid=[0,1,2].map(ch=>{let a=new Float32Array(w*h);for(let i=0;i<a.length;i++)a[i]=d[i*4+ch];return pass(pass(a,4,Math.max),4,Math.min)});
+  const map=solid.map(a=>({a:pass(a,6,null),w,h}));
+  // Mark photos and coloured pictures: after text is removed they are still much darker or more colourful than the paper.
+  const lum=new Float32Array(w*h),chroma=new Float32Array(w*h);
+  for(let i=0;i<w*h;i++){const r=solid[0][i],g=solid[1][i],b=solid[2][i],hi=Math.max(r,g,b);lum[i]=.299*r+.587*g+.114*b;chroma[i]=hi?(hi-Math.min(r,g,b))/hi:0}
+  const at=(a,q)=>a.slice().sort((x,y)=>x-y)[Math.floor(a.length*q)],paperLum=at(lum,.75),paperChroma=at(chroma,.5);
+  const picture=new Float32Array(w*h);
+  for(let i=0;i<w*h;i++)picture[i]=chroma[i]>paperChroma+.3||lum[i]<paperLum*.3?1:0;
+  map.picture=pass(pass(picture,2,Math.max),2,null);
+  return map;
 }
 function otsu(gray){const hist=new Array(256).fill(0);for(let i=0;i<gray.length;i++)hist[gray[i]]++;let total=gray.length,sum=0;for(let i=0;i<256;i++)sum+=i*hist[i];let wb=0,sb=0,best=0,level=170;for(let i=0;i<256;i++){wb+=hist[i];if(!wb)continue;const wf=total-wb;if(!wf)break;sb+=i*hist[i];const between=wb*wf*Math.pow(sb/wb-(sum-sb)/wf,2);if(between>best){best=between;level=i}}return level}
 function sharpen(d,w,h,amount){const lum=new Uint8ClampedArray(w*h);for(let i=0,p=0;p<lum.length;i+=4,p++)lum[p]=.299*d[i]+.587*d[i+1]+.114*d[i+2];
@@ -264,7 +272,7 @@ function applyFilter(src,dst,mode){
   // Typical brightness of the paper. Very dark areas (photos, filled boxes) are not treated as shadow.
   const lumMap=Array.from(map[0].a,(v,i)=>.299*v+.587*map[1].a[i]+.114*map[2].a[i]);
   const paper=Math.max(60,lumMap.slice().sort((a,b)=>a-b)[Math.floor(lumMap.length*.75)]),floor=paper*.45;
-  const gray=mode==="bw"?new Uint8ClampedArray(w*h):null;
+  const gray=mode==="bw"?new Uint8ClampedArray(w*h):null,photo=gray&&new Uint8ClampedArray(w*h);
   const bg=[0,0,0];
   for(let y=0,i=0,p=0;y<h;y++){
     const fy=Math.max(0,Math.min(mh-1,(y+.5)*mh/h-.5)),y0=Math.floor(fy),y1=Math.min(mh-1,y0+1),ty=fy-y0;
@@ -272,20 +280,27 @@ function applyFilter(src,dst,mode){
       const fx=Math.max(0,Math.min(mw-1,(x+.5)*mw/w-.5)),x0=Math.floor(fx),x1=Math.min(mw-1,x0+1),tx=fx-x0;
       for(let c=0;c<3;c++){const a=map[c].a;bg[c]=Math.max(floor,(a[y0*mw+x0]*(1-tx)+a[y0*mw+x1]*tx)*(1-ty)+(a[y1*mw+x0]*(1-tx)+a[y1*mw+x1]*tx)*ty)}
       const L=.299*bg[0]+.587*bg[1]+.114*bg[2];
+      const pm=map.picture,keep=(pm[y0*mw+x0]*(1-tx)+pm[y0*mw+x1]*tx)*(1-ty)+(pm[y1*mw+x0]*(1-tx)+pm[y1*mw+x1]*tx)*ty;
+      const o0=d[i],o1=d[i+1],o2=d[i+2];
       if(mode==="lighten"){const g=1+(Math.min(2.2,235/L)-1)*.6;for(let c=0;c<3;c++)d[i+c]=255*Math.pow(clamp(d[i+c]*g)/255,.85)}
       else if(mode==="noshadow"){const g=Math.min(2.5,232/L);for(let c=0;c<3;c++)d[i+c]=clamp(d[i+c]*g)}
       else if(mode==="bw"){gray[p]=(.299*d[i]+.587*d[i+1]+.114*d[i+2])*255/L}
       else{ // enhance and magic: make the paper white, then stretch contrast
         const v0=d[i]*255/bg[0],v1=d[i+1]*255/bg[1],v2=d[i+2]*255/bg[2];
         const black=mode==="enhance"?55:25,white=mode==="enhance"?215:232,sat=mode==="enhance"?.9:1.35;
-        const r=(v0-black)*255/(white-black),g=(v1-black)*255/(white-black),b=(v2-black)*255/(white-black),l=.299*r+.587*g+.114*b;
+        // The curve after stretching makes thin print and handwriting darker while the paper stays white.
+        const ink=v=>255*Math.pow(clamp((v-black)*255/(white-black))/255,1.7);
+        const r=ink(v0),g=ink(v1),b=ink(v2),l=.299*r+.587*g+.114*b;
         d[i]=clamp(l+(r-l)*sat);d[i+1]=clamp(l+(g-l)*sat);d[i+2]=clamp(l+(b-l)*sat)}
+      // Inside a photo keep the original colours.
+      if(keep>0){if(mode==="bw")photo[p]=keep*255;else{d[i]+=(o0-d[i])*keep;d[i+1]+=(o1-d[i+1])*keep;d[i+2]+=(o2-d[i+2])*keep}}
     }
   }
   if(mode==="bw"){const t=Math.max(150,Math.min(215,otsu(gray)+10));
     for(let p=0,i=0;p<gray.length;p++,i+=4){let v=clamp((gray[p]-t)*9+128);
       // Remove single dark specks (noise).
       if(v<128&&p>w&&p<gray.length-w&&gray[p-1]>t&&gray[p+1]>t&&gray[p-w]>t&&gray[p+w]>t)v=255;
+      if(photo[p]){const k=photo[p]/255;v=v*(1-k)+(.299*d[i]+.587*d[i+1]+.114*d[i+2])*k}
       d[i]=d[i+1]=d[i+2]=v}}
   else if(mode==="enhance")sharpen(d,w,h,.9);
   else if(mode==="magic")sharpen(d,w,h,.6);
