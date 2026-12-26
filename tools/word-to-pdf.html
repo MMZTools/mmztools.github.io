@@ -29,52 +29,183 @@
 <header></header>
 <main class="tp">
   <h1>Word to PDF Converter</h1>
-  <p>Turn a .docx file into an A4 PDF. The conversion runs in your browser, so the document is not uploaded to an MMZ server.</p>
+  <p>Turn a .docx file into a PDF that keeps the Word layout. The conversion runs in your browser, so the document is not uploaded to an MMZ server.</p>
   <form class="tp-panel" id="toolForm" novalidate>
     <div class="field"><label for="docx">Choose a Word document (.docx)</label><input id="docx" type="file" accept=".docx"></div>
     <button class="action-btn" id="go">Convert Word to PDF</button>
     <div id="out" role="status" aria-live="polite"></div>
   </form>
   <h2>What to expect</h2>
-  <p>Text, headings, lists, tables and images usually convert well. Complex layouts, custom fonts, headers and footers may not look exactly like Word, so check the PDF before sending it. The old .doc format is not supported.</p>
+  <p>Tables, bold, underline, colours, lists, images, headers, footers and Urdu text are kept. Fonts that are not installed on your device are replaced, and text boxes, shapes or page breaks may differ from Word, so check the PDF before sending it. Text in the PDF is saved as an image, so it cannot be selected or searched. The old .doc format is not supported.</p>
   <p>Need to scan a paper document? <a href="/tools/scanner.html">Open the Document Scanner</a>.</p>
   <p><a href="/index.html#tools">← All tools</a></p>
 </main>
 <footer></footer>
-<script src="https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.2/html2pdf.bundle.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/dompurify@3.5.1/dist/purify.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/docx-preview@0.3.5/dist/docx-preview.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/modern-screenshot@4.6.6/dist/index.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="/mmz-shared-layout.js"></script>
 <script>
 (() => {
 "use strict";
 const $ = id => document.getElementById(id);
-const show = html => { $("out").innerHTML = '<div class="result">' + html + '</div>'; };
+const show = text => { $("out").innerHTML = '<div class="result"></div>'; $("out").firstChild.textContent = text; };
+
+// The document is laid out in a hidden, empty frame so the website's own styles cannot change it.
+function makeFrame() {
+  const frame = document.createElement("iframe");
+  frame.setAttribute("aria-hidden", "true");
+  frame.tabIndex = -1;
+  frame.style.cssText = "position:fixed;left:-10000px;top:0;width:1600px;height:1200px;border:0;visibility:hidden";
+  document.body.appendChild(frame);
+  const doc = frame.contentDocument;
+  doc.open(); doc.write("<!doctype html><meta charset='utf-8'><body style='margin:0'></body>"); doc.close();
+  return frame;
+}
+
+// Fill in what docx-preview leaves out: list numbers and bullets, right-to-left tables and Urdu paragraphs.
+async function fixRendering(file, host) {
+  const doc = host.ownerDocument;
+  const bullets = {"\uf0b7":"\u2022", "\uf0a7":"\u25aa", "\uf0d8":"\u27a2", "\uf0fc":"\u2713"};
+  const lists = {};
+  host.querySelectorAll("style").forEach(st => {
+    st.textContent = st.textContent.replace(/[\uf0b7\uf0a7\uf0d8\uf0fc]/g, c => bullets[c]);
+    for (const rule of st.sheet ? st.sheet.cssRules : []) {
+      const m = /^p\.(docx-num-(\d+)-(\d+))::?before$/.exec(rule.selectorText || "");
+      if (m) lists[m[1]] = {num: m[2], level: +m[3], content: rule.style.content, font: rule.style.fontFamily};
+    }
+  });
+  const roman = n => [[1000,"m"],[900,"cm"],[500,"d"],[400,"cd"],[100,"c"],[90,"xc"],[50,"l"],[40,"xl"],[10,"x"],[9,"ix"],[5,"v"],[4,"iv"],[1,"i"]]
+    .reduce((out, [v, r]) => { while (n >= v) { out += r; n -= v; } return out; }, "");
+  const letter = n => String.fromCharCode(97 + (n - 1) % 26);
+  const format = (n, type) => ({"lower-alpha": letter(n), "upper-alpha": letter(n).toUpperCase(),
+    "lower-roman": roman(n), "upper-roman": roman(n).toUpperCase()}[type] || String(n));
+  const counts = {};
+  host.querySelectorAll("article p[class*='docx-num-']").forEach(p => {
+    const name = [...p.classList].find(c => lists[c]);
+    if (!name) return;
+    const list = lists[name];
+    counts[name] = (counts[name] || 0) + 1;
+    Object.keys(lists).forEach(k => { if (lists[k].num === list.num && lists[k].level > list.level) counts[k] = 0; });
+    let text = "";
+    for (const part of list.content.matchAll(/counter\(([\w-]+)(?:,\s*([\w-]+))?\)|"((?:\\.|[^"\\])*)"/g))
+      text += part[1] ? format(counts[part[1]] || 1, part[2]) : part[3].replace(/\\9 ?|\t/g, "").replace(/\\(.)/g, "$1");
+    const marker = doc.createElement("span");
+    const width = -parseFloat(doc.defaultView.getComputedStyle(p).textIndent) || 24;
+    marker.textContent = text;
+    marker.style.cssText = "display:inline-block;text-indent:0;min-width:" + width + "px";
+    marker.style.fontFamily = /symbol|wingdings/i.test(list.font) ? "Arial" : list.font;
+    p.prepend(marker);
+  });
+  const off = doc.createElement("style");
+  off.textContent = "p[class*='docx-num-']::before{content:none!important}p[class*='docx-num-']{display:block!important}";
+  host.appendChild(off);
+
+  const zip = await JSZip.loadAsync(file);
+  const read = async name => new DOMParser().parseFromString(await zip.file(name).async("string"), "application/xml");
+  const tables = host.querySelectorAll("article table");
+  [...(await read("word/document.xml")).getElementsByTagName("w:tbl")].forEach((t, i) => {
+    const pr = t.getElementsByTagName("w:tblPr")[0];
+    if (pr && pr.getElementsByTagName("w:bidiVisual").length && tables[i]) tables[i].dir = "rtl";
+  });
+  host.querySelectorAll("p").forEach(p => {
+    if (/^[^A-Za-z\u0590-\u08FF]*[\u0590-\u08FF]/.test(p.textContent)) p.dir = "rtl";
+  });
+  if (zip.file("word/styles.xml")) {
+    [...(await read("word/styles.xml")).getElementsByTagName("w:style")].filter(st => st.getElementsByTagName("w:contextualSpacing").length).forEach(st => {
+      const cls = "docx_" + st.getAttribute("w:styleId").toLowerCase();
+      host.querySelectorAll("p." + CSS.escape(cls)).forEach(p => {
+        const next = p.nextElementSibling;
+        if (next && next.classList.contains(cls)) { p.style.marginBottom = "0"; next.style.marginTop = "0"; }
+      });
+    });
+  }
+  // Links are only drawn into the picture, so remove their targets.
+  host.querySelectorAll("a[href]").forEach(a => a.removeAttribute("href"));
+}
+
+// docx-preview only breaks at explicit page breaks, so flow long sections onto more pages ourselves.
+function paginate(host) {
+  const out = [];
+  for (const section of [...host.querySelectorAll("section")]) {
+    const header = section.querySelector(":scope > header"), footer = section.querySelector(":scope > footer");
+    const blocks = [...section.querySelectorAll(":scope > article")].flatMap(a => [...a.childNodes]);
+    const limitPx = parseFloat(section.ownerDocument.defaultView.getComputedStyle(section).minHeight);
+    let page, article;
+    const newPage = () => {
+      page = section.cloneNode(false);
+      if (header) page.appendChild(header.cloneNode(true));
+      article = section.ownerDocument.createElement("article"); page.appendChild(article);
+      if (footer) page.appendChild(footer.cloneNode(true));
+      section.before(page); out.push(page);
+    };
+    const over = () => page.offsetHeight > limitPx + 1;
+    newPage();
+    for (const block of blocks) {
+      article.appendChild(block);
+      if (!over()) continue;
+      if (block.nodeName === "TABLE" && block.rows.length > 1) {
+        const rows = [...block.rows], body = rows[0].parentNode;
+        rows.forEach(r => r.remove());
+        let table = block, target = body;
+        for (const row of rows) {
+          target.appendChild(row);
+          if (over() && (target.rows.length > 1 || article.childNodes.length > 1)) {
+            row.remove();
+            if (!target.rows.length) table.remove();
+            newPage();
+            table = block.cloneNode(true); target = table.querySelector("tbody") || table;
+            [...table.rows].forEach(r => r.remove());
+            article.appendChild(table); target.appendChild(row);
+          }
+        }
+      } else if (article.childNodes.length > 1) {
+        block.remove(); newPage(); article.appendChild(block);
+      }
+    }
+    section.remove();
+  }
+  return out;
+}
+
+async function docxToPdf(file, frame) {
+  const doc = frame.contentDocument, host = doc.body;
+  await docx.renderAsync(file, host, null, {inWrapper: false, breakPages: true, ignoreLastRenderedPageBreak: false,
+    useBase64URL: true, experimental: true, renderAltChunks: false});
+  await fixRendering(file, host);
+  await doc.fonts.ready;
+  let pdf;
+  for (const page of paginate(host)) {
+    const canvas = await modernScreenshot.domToCanvas(page, {scale: 2, backgroundColor: "#fff"});
+    const w = parseFloat(page.style.width) || page.offsetWidth * .75, h = parseFloat(page.style.minHeight) || w * 1.414;
+    const o = w > h ? "landscape" : "portrait";
+    if (!pdf) pdf = new jspdf.jsPDF({unit: "pt", format: [w, h], orientation: o});
+    else pdf.addPage([w, h], o);
+    const ratio = Math.min(w / canvas.width, h / canvas.height);
+    pdf.addImage(canvas.toDataURL("image/jpeg", .94), "JPEG", (w - canvas.width * ratio) / 2, 0, canvas.width * ratio, canvas.height * ratio);
+    canvas.width = canvas.height = 0;
+  }
+  return pdf;
+}
+
 $("toolForm").addEventListener("submit", async e => {
   e.preventDefault();
   const f = $("docx").files[0];
   if (!f) return show("Select a .docx file first.");
-  if (!window.mammoth || !window.html2pdf || !window.DOMPurify) return show("Conversion libraries could not load. Check your internet connection.");
+  if (!window.JSZip || !window.docx || !window.modernScreenshot || !window.jspdf) return show("Conversion libraries could not load. Check your internet connection.");
   $("go").disabled = true;
   show("Converting document...");
+  const frame = makeFrame();
   try {
-    const converted = await mammoth.convertToHtml({arrayBuffer: await f.arrayBuffer()});
-    const wrap = document.createElement("div");
-    wrap.style.cssText = "padding:28px;font-family:Arial;color:#111;font-size:12pt;line-height:1.5;box-sizing:border-box";
-    wrap.innerHTML = DOMPurify.sanitize(converted.value);
-    window.scrollTo({top: 0, behavior: "instant"});
-    await html2pdf().set({
-      margin: 12,
-      filename: f.name.replace(/\.docx$/i, "") + ".pdf",
-      image: {type: "jpeg", quality: .96},
-      html2canvas: {scale: 2, useCORS: true, scrollY: 0},
-      jsPDF: {unit: "mm", format: "a4", orientation: "portrait"},
-      pagebreak: {mode: ["css", "legacy"]}
-    }).from(wrap).save();
+    const pdf = await docxToPdf(f, frame);
+    pdf.save(f.name.replace(/\.docx$/i, "") + ".pdf");
     show("PDF generated. Check your downloads folder.");
   } catch (err) {
+    console.error(err);
     show("Conversion failed. Try a different DOCX file.");
   } finally {
+    frame.remove();
     $("go").disabled = false;
   }
 });
