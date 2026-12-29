@@ -41,4 +41,15 @@ fails("171!", /170/); fails("2.5!", /Factorial/); fails("(-3)!", /Factorial/); f
 fails("(2+3", /bracket/); fails("2+3)", /Invalid/); fails("sin", /Invalid/); fails("2+", /number/);
 fails("alert(1)", /Invalid expression/); fails("constructor", /Invalid expression/); fails("(".repeat(500) + "1" + ")".repeat(500), /Invalid/);
 
+// Step-by-step follows the order of operations
+context.run("2+3*4");
+assert.strictEqual(vm.runInContext("steps.join('; ')", context), "3 × 4 = 12; 2 + 12 = 14"); count++;
+context.run("sin(30)^2+5!");
+assert.strictEqual(vm.runInContext("steps.join('; ')", context), "sin(30°) = 0.5; 0.5 ^ 2 = 0.25; 5! = 120; 0.25 + 120 = 120.25"); count++;
+
+// Fractions
+function fraction(x, expected) { count++; const f = context.toFraction(x); assert.strictEqual(`${f.exact ? "=" : "~"}${f.top}/${f.bottom}`, expected, String(x)); }
+fraction(0.5, "=1/2"); fraction(0.75, "=3/4"); fraction(-0.125, "=-1/8"); fraction(1.5, "=3/2"); fraction(0.333333333333, "=1/3");
+fraction(0.142857142857, "=1/7"); fraction(3, "=3/1"); fraction(0, "=0/1"); fraction(3.14159265359, "~312689/99532");
+
 console.log(`${count} parser checks passed`);
