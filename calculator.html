@@ -5,9 +5,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<title>Free Online Calculator – Standard Calculator | MMZ Tools</title>
+<title>Scientific Calculator Online – Standard &amp; Scientific | MMZ Tools</title>
 
-<meta name="description" content="Free online calculator for addition, subtraction, multiplication, division and percentages, with live results, keyboard support and calculation history.">
+<meta name="description" content="Free scientific and standard calculator online: trigonometry, logs, powers, factorial, memory, step-by-step solutions, fractions and calculation history.">
 
 <meta name="robots" content="index, follow">
 
@@ -16,14 +16,14 @@
 <meta name="theme-color" content="#101f38">
 
 <meta property="og:type" content="website">
-<meta property="og:title" content="Free Online Calculator | MMZ Tools">
-<meta property="og:description" content="Perform everyday calculations with MMZ Tools' free online calculator.">
+<meta property="og:title" content="Scientific Calculator Online | MMZ Tools">
+<meta property="og:description" content="Standard and scientific calculator with steps, fractions, memory and history.">
 <meta property="og:url" content="https://mmztools.github.io/calculator.html">
 <meta property="og:site_name" content="MMZ Tools">
 
 <meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="Free Online Calculator | MMZ Tools">
-<meta name="twitter:description" content="A free online calculator with live results and calculation history.">
+<meta name="twitter:title" content="Scientific Calculator Online | MMZ Tools">
+<meta name="twitter:description" content="Standard and scientific calculator with steps, fractions, memory and history.">
   <style>
     :root {
       color-scheme: light;
@@ -277,6 +277,21 @@
       .sci-open .sci-panel { margin-bottom: 0; }
       .sci-open .sci-panel .key { min-height: 62px; }
     }
+    .display-note { color: var(--muted); font-size: 15px; font-weight: 650; overflow-wrap: anywhere; }
+    .display-note[hidden] { display: none; }
+    .precision { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; }
+    .precision select { min-height: 44px; padding: 0 8px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); font: inherit; }
+    .steps-list { margin: 0; padding-left: 22px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; line-height: 1.8; }
+    .constant-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px; }
+    .constant-list button { min-height: 48px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-soft); color: var(--ink); text-align: left; cursor: pointer; }
+    .constant-list small { display: block; color: var(--muted); }
+    .calc-guide { margin: 28px 0 0; line-height: 1.7; }
+    .calc-guide h2 { font-size: 20px; }
+    .calc-guide h3 { font-size: 16px; margin-bottom: 4px; }
+    .constant-list button:focus-visible, .precision select:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+    .calculator-card .calculator-actions { flex-wrap: wrap; justify-content: flex-start; }
+    .calculator-actions .copy-status { min-width: 0; flex: 1 1 100%; text-align: left; }
+    .calculator-actions .copy-status:empty { display: none; }
     .calculator-actions {
       display: flex;
       align-items: center;
@@ -397,11 +412,11 @@
 {
   "@context": "https://schema.org",
   "@type": "WebApplication",
-  "name": "MMZ Tools Standard Calculator",
+  "name": "MMZ Tools Scientific Calculator",
   "url": "https://mmztools.github.io/calculator.html",
   "applicationCategory": "UtilitiesApplication",
   "operatingSystem": "Any",
-  "description": "A free online standard calculator with live results, keyboard support and calculation history.",
+  "description": "A free online standard and scientific calculator with step-by-step solutions, fractions, memory and calculation history.",
   "isAccessibleForFree": true
 }
 </script>
@@ -420,14 +435,16 @@
     <div class="theme-row" style="display:flex;justify-content:flex-end;margin-bottom:8px"><button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch color theme">Dark mode</button></div>
     <section class="intro" aria-labelledby="pageTitle">
       <p class="eyebrow">Everyday utility</p>
-      <h1 id="pageTitle">Standard Calculator</h1>
-      <p>Perform quick calculations with live results, keyboard controls and a saved calculation history.</p>
+      <h1 id="pageTitle">Standard &amp; Scientific Calculator</h1>
+      <p>Quick everyday sums or scientific functions, with step-by-step solutions, fractions, memory and a saved history.</p>
     </section>
 
     <section class="calculator-card" id="calculatorCard" aria-label="Calculator">
       <div class="display" aria-live="polite" aria-atomic="true">
         <div class="expression" id="expressionDisplay">0</div>
         <div class="answer" id="answerDisplay">0</div>
+        <div class="display-note" id="fractionDisplay" hidden></div>
+        <div class="display-note" id="memoryBadge" hidden></div>
       </div>
 
       <div class="sci-bar">
@@ -437,6 +454,11 @@
 
       <div class="keys">
       <div class="sci-panel" id="sciPanel" aria-label="Scientific functions" hidden>
+          <button class="key utility" type="button" data-sci="mc" aria-label="Memory clear">MC</button>
+          <button class="key utility" type="button" data-sci="mr" aria-label="Memory recall">MR</button>
+          <button class="key utility" type="button" data-sci="mplus" aria-label="Memory add">M+</button>
+          <button class="key utility" type="button" data-sci="mminus" aria-label="Memory subtract">M−</button>
+          <button class="key utility" type="button" data-sci="frac" aria-pressed="false" aria-label="Show answer as a fraction">a/b</button>
           <button class="key utility" type="button" data-sci="inv" aria-pressed="false" aria-label="Inverse functions">INV</button>
           <button class="key utility" type="button" data-sci="sin">sin</button>
           <button class="key utility" type="button" data-sci="cos">cos</button>
@@ -483,8 +505,26 @@
 
       <div class="calculator-actions">
         <button class="copy-button" id="copyButton" type="button">Copy Result</button>
+        <button class="copy-button" id="shareButton" type="button">Share</button>
+        <label class="precision">Decimals
+          <select id="precisionSelect">
+            <option value="auto">Auto</option><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option></select>
+        </label>
         <span class="copy-status" id="copyStatus" role="status" aria-live="polite"></span>
       </div>
+
+      <details class="history" id="stepsPanel">
+        <summary>Step-by-step solution</summary>
+        <div class="history-content">
+          <p class="history-empty" id="stepsEmpty">Enter a calculation to see how it is worked out.</p>
+          <ol class="steps-list" id="stepsList"></ol>
+        </div>
+      </details>
+
+      <details class="history" id="constantsPanel">
+        <summary>Constants</summary>
+        <div class="history-content"><div class="constant-list" id="constantList"></div></div>
+      </details>
 
       <details class="history" id="historyPanel">
         <summary>Calculation History <span id="historyCount">(0)</span></summary>
@@ -497,6 +537,16 @@
         </div>
       </details>
       <p class="help">Keyboard: 0–9, +, −, *, /, %, ., ^, !, ( ), Enter, Backspace and Escape. Percent divides a number by 100.</p>
+    </section>
+    <section class="calc-guide" aria-labelledby="guideTitle">
+      <h2 id="guideTitle">How to use this scientific calculator</h2>
+      <p>Press <strong>Scientific</strong> for trigonometry, logarithms, powers, roots, brackets, constants and memory. Choose <strong>DEG</strong> or <strong>RAD</strong> before using sin, cos or tan, and <strong>INV</strong> for the inverse functions.</p>
+      <h3>In what order are operations worked out?</h3>
+      <p>Brackets and functions first, then powers, then multiplication and division, then addition and subtraction. So 2 + 3 × 4 = 14, and −2^2 = −4 while (−2)^2 = 4.</p>
+      <h3>How does percent work?</h3>
+      <p>The % key divides the number before it by 100. 50% × 80 = 40, and 200 + 10% = 200.1. To add 10 percent to 200, enter 200 × 1.1.</p>
+      <h3>How accurate are the results?</h3>
+      <p>Results are shown to 12 significant digits. A fraction marked ≈ is a close approximation, for example for π. Factorials work for whole numbers from 0 to 170.</p>
     </section>
     <p class="mmz-back"><a href="/index.html#tools">← All tools</a></p>
 </main>
@@ -523,6 +573,7 @@
     let expression = "";
     let lastResult = null;
     let justEvaluated = false;
+    let lastSource = "";
     let copyFeedbackTimer;
 
     
@@ -548,9 +599,18 @@
 
     // parser:start
     let angleMode = "DEG";
+    let steps = [];
+
+    function short(value) { return String(Number.parseFloat(value.toPrecision(12))); }
+    function group(value) { return value < 0 ? "(" + short(value) + ")" : short(value); }
+    function note(text, value) {
+      if (steps.length < 100) steps.push(text + " = " + short(value));
+      return value;
+    }
 
     // Safe recursive-descent parser: no eval() or Function() is used.
     function calculate(source) {
+      steps = [];
       const text = source.replace(/\s+/g, "");
       const tokens = text.match(/(?:\d+\.?\d*|\.\d+)(?:E[+\-]?\d+)?|asin|acos|atan|sin|cos|tan|log|ln|π|e|√|[+\-*/%^!()]/g);
       if (!tokens || tokens.join("") !== text) throw new Error("Invalid expression");
@@ -612,7 +672,11 @@
         if (token === "e") { take(); return Math.E; }
         if (/^(?:asin|acos|atan|sin|cos|tan|log|ln|√)$/.test(token || "")) {
           take();
-          return checked(applyFunction(token, parseBracket()));
+          const x = parseBracket();
+          const value = checked(applyFunction(token, x));
+          const name = { asin: "sin⁻¹", acos: "cos⁻¹", atan: "tan⁻¹" }[token] || token;
+          const unit = /^(?:sin|cos|tan)$/.test(token) && angleMode === "DEG" ? "°" : "";
+          return note(name + "(" + short(x) + unit + ")", value);
         }
         if (!token || !/^(?:\d|\.\d)/.test(token)) {
           throw new Error("A number is required");
@@ -627,7 +691,7 @@
       function parsePostfix() {
         let value = parsePrimary();
         while (peek() === "%" || peek() === "!") {
-          value = take() === "%" ? value / 100 : factorial(value);
+          value = take() === "%" ? note(short(value) + "%", value / 100) : note(group(value) + "!", factorial(value));
         }
         return value;
       }
@@ -639,7 +703,7 @@
         take();
         const exponent = parseSigned();
         if (base === 0 && exponent < 0) throw new Error("Cannot divide by zero");
-        return checked(Math.pow(base, exponent));
+        return note(group(base) + " ^ " + group(exponent), checked(Math.pow(base, exponent)));
       }
 
       function parseSigned() {
@@ -659,8 +723,10 @@
           const operator = peek() === "*" || peek() === "/" ? take() : "*";
           const right = parseSigned();
           if (operator === "/" && right === 0) throw new Error("Cannot divide by zero");
+          const left = value;
           value = operator === "*" ? value * right : value / right;
           if (!Number.isFinite(value)) throw new Error("Result is out of range");
+          note(short(left) + (operator === "*" ? " × " : " ÷ ") + group(right), value);
         }
         return value;
       }
@@ -670,8 +736,10 @@
         while (peek() === "+" || peek() === "-") {
           const operator = take();
           const right = parseTerm();
+          const left = value;
           value = operator === "+" ? value + right : value - right;
           if (!Number.isFinite(value)) throw new Error("Result is out of range");
+          note(short(left) + (operator === "+" ? " + " : " − ") + group(right), value);
         }
         return value;
       }
@@ -679,6 +747,21 @@
       const result = parseExpression();
       if (position !== tokens.length) throw new Error("Invalid expression");
       return result;
+    }
+    // Closest fraction with a denominator up to 100000, found with continued fractions.
+    function toFraction(x) {
+      if (!Number.isFinite(x) || Math.abs(x) > 1e12) return null;
+      let rest = Math.abs(x), p0 = 0, q0 = 1, p1 = 1, q1 = 0;
+      for (let i = 0; i < 40; i++) {
+        const a = Math.floor(rest), p2 = a * p1 + p0, q2 = a * q1 + q0;
+        if (q2 > 100000) break;
+        p0 = p1; q0 = q1; p1 = p2; q1 = q2;
+        if (rest - a < 1e-12) break;
+        rest = 1 / (rest - a);
+      }
+      // Values arrive rounded to 12 significant digits, so allow only that much difference.
+      const exact = Math.abs(p1 / q1 - Math.abs(x)) <= 5e-12 * Math.abs(x);
+      return { top: x < 0 ? -p1 : p1, bottom: q1, exact: exact };
     }
     // parser:end
 
@@ -696,11 +779,49 @@
       catch (error) { return null; }
     }
 
+    let precision = "auto";
+    let showFraction = false;
+    let memory = null;
+
+    // Decimal places change only what is shown and copied; the full value is kept for further sums.
+    function shown(text) {
+      const number = Number(text);
+      if (precision === "auto" || text === null || text === "—" || !Number.isFinite(number) || Math.abs(number) >= 1e15) return text;
+      return number.toFixed(Number(precision)).replace(/^-(?=0(?:\.0+)?$)/, "");
+    }
+
+    function fractionText(value) {
+      const f = toFraction(value);
+      if (!f) return "Fraction not available for this value";
+      if (f.bottom === 1) return (f.exact ? "= " : "≈ ") + f.top;
+      const whole = Math.trunc(f.top / f.bottom), rest = Math.abs(f.top % f.bottom);
+      return (f.exact ? "= " : "≈ ") + f.top + "/" + f.bottom + (whole ? "  (" + whole + " " + rest + "/" + f.bottom + ")" : "");
+    }
+
+    // Fraction line and step list for the calculation on screen.
+    function renderExtras(source) {
+      let value = null, list = [];
+      if (source && expressionIsComplete(source) && !source.endsWith(".")) {
+        try { value = calculate(closeBrackets(source)); list = steps.slice(); } catch (error) {}
+      }
+      const fraction = document.getElementById("fractionDisplay");
+      fraction.hidden = !showFraction || value === null;
+      if (!fraction.hidden) fraction.textContent = fractionText(Number(formatNumber(value)));
+      // After "=" the expression is just the result, so keep showing the steps that led to it.
+      if (justEvaluated && source === expression) return;
+      const stepsList = document.getElementById("stepsList");
+      stepsList.replaceChildren(...list.map(text => { const li = document.createElement("li"); li.textContent = text; return li; }));
+      const empty = document.getElementById("stepsEmpty");
+      empty.hidden = list.length > 0;
+      empty.textContent = value === null ? "Enter a calculation to see how it is worked out." : "This is a single number, so there are no steps.";
+    }
+
     function updateDisplay() {
       expressionDisplay.textContent = prettyExpression(expression);
       const preview = getPreview();
-      answerDisplay.textContent = preview === null
-        ? (expression ? "—" : (lastResult ?? "0")) : preview;
+      answerDisplay.textContent = shown(preview === null
+        ? (expression ? "—" : (lastResult ?? "0")) : preview);
+      renderExtras(expression);
     }
 
     function clearAll() {
@@ -933,6 +1054,85 @@
       edited();
     }
 
+    function setMemory(value) {
+      memory = value;
+      const badge = document.getElementById("memoryBadge");
+      badge.hidden = memory === null;
+      badge.textContent = memory === null ? "" : "M = " + memory;
+      try {
+        if (memory === null) localStorage.removeItem("mmzCalculatorMemory");
+        else localStorage.setItem("mmzCalculatorMemory", memory);
+      } catch (error) {}
+    }
+
+    function memoryAdd(sign) {
+      const value = getPreview() ?? lastResult;
+      if (value === null || value === undefined) return;
+      const total = Number(memory || 0) + sign * Number(value);
+      if (Number.isFinite(total)) setMemory(formatNumber(total));
+    }
+
+    const constants = [
+      ["π", "Pi", "π"], ["e", "Euler number", "e"], ["φ", "Golden ratio", "1.61803398875"], ["√2", "Square root of 2", "1.41421356237"],
+      ["c", "Speed of light, m/s", "299792458"], ["g", "Standard gravity, m/s²", "9.80665"], ["G", "Gravitational constant, m³/(kg·s²)", "6.6743E-11"],
+      ["h", "Planck constant, J·s", "6.62607015E-34"], ["k", "Boltzmann constant, J/K", "1.380649E-23"], ["Nₐ", "Avogadro constant, 1/mol", "6.02214076E+23"],
+      ["qₑ", "Elementary charge, C", "1.602176634E-19"], ["R", "Gas constant, J/(mol·K)", "8.314462618"]
+    ];
+    constants.forEach(([symbol, name, value]) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      const title = document.createElement("b"), detail = document.createElement("small");
+      title.textContent = symbol + (value === "π" || value === "e" ? "" : " = " + prettyExpression(value));
+      detail.textContent = name;
+      button.append(title, detail);
+      button.addEventListener("click", () => appendValue(value));
+      document.getElementById("constantList").append(button);
+    });
+
+    document.getElementById("precisionSelect").addEventListener("change", event => {
+      precision = event.target.value;
+      try { localStorage.setItem("mmzCalculatorPrecision", precision); } catch (error) {}
+      if (justEvaluated) answerDisplay.textContent = shown(lastResult);
+      else updateDisplay();
+    });
+
+    document.getElementById("shareButton").addEventListener("click", async () => {
+      const source = justEvaluated ? lastSource : expression;
+      const value = getPreview() ?? lastResult;
+      if (!source || value === null || value === undefined) { flash("Nothing to share yet"); return; }
+      const complete = closeBrackets(source);
+      const url = location.origin + location.pathname + "?expr=" + encodeURIComponent(complete) + "&angle=" + angleMode;
+      const text = prettyExpression(complete) + " = " + shown(value);
+      try {
+        if (navigator.share) await navigator.share({ title: "MMZ Calculator", text: text, url: url });
+        else { await navigator.clipboard.writeText(text + "\n" + url); flash("Result and link copied"); }
+      } catch (error) {
+        if (error.name !== "AbortError") flash("Sharing is not available in this browser");
+      }
+    });
+
+    function flash(message) {
+      copyStatus.textContent = message;
+      clearTimeout(copyFeedbackTimer);
+      copyFeedbackTimer = setTimeout(() => { copyStatus.textContent = ""; }, 2200);
+    }
+
+    // A shared link opens with the same calculation. The parser accepts only calculator input.
+    function openSharedLink() {
+      const params = new URLSearchParams(location.search);
+      const shared = params.get("expr");
+      if (!shared || shared.length > 200) return;
+      const previous = angleMode;
+      angleMode = params.get("angle") === "RAD" ? "RAD" : "DEG";
+      try {
+        calculate(shared);
+        expression = shared.replace(/\s+/g, "");
+        angleToggle.textContent = angleMode;
+        if (/sin|cos|tan/.test(expression)) setScientific(true);
+      } catch (error) { angleMode = previous; }
+      history.replaceState(null, "", location.pathname);
+    }
+
     let inverse = false;
     const sciPanel = document.getElementById("sciPanel");
     const sciToggle = document.getElementById("sciToggle");
@@ -969,6 +1169,15 @@
       if (!button) return;
       const key = button.dataset.sci;
       if (key === "inv") { setInverse(!inverse); return; }
+      if (key === "mc") { setMemory(null); return; }
+      if (key === "mr") { if (memory !== null) reuseResult(memory); return; }
+      if (key === "mplus" || key === "mminus") { memoryAdd(key === "mplus" ? 1 : -1); return; }
+      if (key === "frac") {
+        showFraction = !showFraction;
+        button.setAttribute("aria-pressed", String(showFraction));
+        renderExtras(justEvaluated ? lastSource : expression);
+        return;
+      }
       if (["sin", "cos", "tan"].includes(key)) appendValue((inverse ? "a" : "") + key + "(");
       else if (key === "ln") appendValue(inverse ? "e^(" : "ln(");
       else if (key === "log") appendValue(inverse ? "10^(" : "log(");
@@ -993,13 +1202,17 @@
     function equals() {
       if (!expression || !expressionIsComplete(expression) || expression.endsWith(".")) return;
       const source = closeBrackets(expression);
+      lastSource = source;
       try {
         const result = formatNumber(calculate(source));
         expression = toExpression(result);
         lastResult = result;
         justEvaluated = true;
         expressionDisplay.textContent = prettyExpression(source) + " =";
-        answerDisplay.textContent = result;
+        answerDisplay.textContent = shown(result);
+        justEvaluated = false;
+        renderExtras(source);
+        justEvaluated = true;
         saveHistory(source, result);
       } catch (error) {
         const explained = /^(?:Cannot divide by zero|Undefined|Not a real number|Enter a value|Log needs|Factorial needs)/;
@@ -1029,6 +1242,7 @@
       const key = event.key;
       // Enter on a button reached with the Tab key presses that button.
       if (key === "Enter" && event.target.closest && event.target.closest("button, summary, a")) return;
+      if (event.target.tagName === "SELECT") return;
       if (/^\d$/.test(key)) { event.preventDefault(); appendDigit(key); }
       else if (["+", "-", "*", "/", "%"].includes(key)) { event.preventDefault(); handleValue(key); }
       else if (key === ".") { event.preventDefault(); appendDecimal(); }
@@ -1047,7 +1261,7 @@
         return;
       }
       try {
-        await navigator.clipboard.writeText(String(value));
+        await navigator.clipboard.writeText(shown(String(value)));
         copyStatus.textContent = "Copied!";
       } catch (error) {
         copyStatus.textContent = "Copy not available in this browser";
@@ -1082,6 +1296,14 @@
     } catch (error) {}
     setAngle(savedAngle === "RAD" ? "RAD" : "DEG");
     setScientific(savedScientific === "1");
+    try {
+      const savedMemory = localStorage.getItem("mmzCalculatorMemory");
+      if (savedMemory !== null && Number.isFinite(Number(savedMemory))) setMemory(savedMemory);
+      const savedPrecision = localStorage.getItem("mmzCalculatorPrecision");
+      if (/^(?:[0-9]|10)$/.test(savedPrecision || "")) precision = savedPrecision;
+    } catch (error) {}
+    document.getElementById("precisionSelect").value = precision;
+    openSharedLink();
     renderHistory();
     updateDisplay();
   </script>
