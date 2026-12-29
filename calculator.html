@@ -259,6 +259,24 @@
     .key.equals:hover { filter: brightness(.92); }
     .key.zero { grid-column: span 2; }
     .key.equals { grid-column: 1 / -1; }
+    .sci-bar { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+    .sci-toggle, .angle-toggle {
+      min-height: 44px; padding: 0 16px; border: 1px solid var(--line); border-radius: 12px;
+      background: var(--surface); color: var(--ink); font-weight: 750; cursor: pointer;
+    }
+    .sci-panel { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin-bottom: 10px; align-content: start; }
+    .sci-panel[hidden], .angle-toggle[hidden] { display: none; }
+    .sci-panel .key { min-height: 50px; font-size: 17px; padding: 0 2px; }
+    .sci-panel .key[aria-pressed="true"] { background: var(--blue); border-color: var(--blue); color: #fff; }
+    .sci-toggle:focus-visible, .angle-toggle:focus-visible, .history-use:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+    .history-use { min-height: 40px; padding: 4px 8px; border: 1px solid transparent; border-radius: 8px; background: none; color: inherit; font: inherit; text-align: right; cursor: pointer; overflow-wrap: anywhere; min-width: 0; }
+    .history-use:hover { background: var(--surface-soft); border-color: var(--line); }
+    @media (min-width: 900px) {
+      html body main:has(.calculator-card.sci-open):not(#_):not(#__) { width: min(940px, calc(100% - 32px)); }
+      .sci-open .keys { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
+      .sci-open .sci-panel { margin-bottom: 0; }
+      .sci-open .sci-panel .key { min-height: 62px; }
+    }
     .calculator-actions {
       display: flex;
       align-items: center;
@@ -406,10 +424,33 @@
       <p>Perform quick calculations with live results, keyboard controls and a saved calculation history.</p>
     </section>
 
-    <section class="calculator-card" aria-label="Standard calculator">
+    <section class="calculator-card" id="calculatorCard" aria-label="Calculator">
       <div class="display" aria-live="polite" aria-atomic="true">
         <div class="expression" id="expressionDisplay">0</div>
         <div class="answer" id="answerDisplay">0</div>
+      </div>
+
+      <div class="sci-bar">
+        <button class="sci-toggle" id="sciToggle" type="button" aria-expanded="false" aria-controls="sciPanel">Scientific ▾</button>
+        <button class="angle-toggle" id="angleToggle" type="button" hidden>DEG</button>
+      </div>
+
+      <div class="keys">
+      <div class="sci-panel" id="sciPanel" aria-label="Scientific functions" hidden>
+          <button class="key utility" type="button" data-sci="inv" aria-pressed="false" aria-label="Inverse functions">INV</button>
+          <button class="key utility" type="button" data-sci="sin">sin</button>
+          <button class="key utility" type="button" data-sci="cos">cos</button>
+          <button class="key utility" type="button" data-sci="tan">tan</button>
+          <button class="key utility" type="button" data-sci="fact" aria-label="Factorial">n!</button>
+          <button class="key utility" type="button" data-sci="ln">ln</button>
+          <button class="key utility" type="button" data-sci="log">log</button>
+          <button class="key utility" type="button" data-sci="square" aria-label="Square">x²</button>
+          <button class="key utility" type="button" data-sci="power" aria-label="Power">xʸ</button>
+          <button class="key utility" type="button" data-sci="root" aria-label="Square root">√</button>
+          <button class="key utility" type="button" data-sci="open" aria-label="Open bracket">(</button>
+          <button class="key utility" type="button" data-sci="close" aria-label="Close bracket">)</button>
+          <button class="key utility" type="button" data-sci="pi" aria-label="Pi">π</button>
+          <button class="key utility" type="button" data-sci="e" aria-label="Euler number">e</button>
       </div>
 
       <div class="keypad" id="keypad">
@@ -438,6 +479,7 @@
         <button class="key utility" type="button" data-action="backspace" aria-label="Backspace">⌫</button>
         <button class="key equals" type="button" data-action="equals" aria-label="Equals">=</button>
       </div>
+      </div>
 
       <div class="calculator-actions">
         <button class="copy-button" id="copyButton" type="button">Copy Result</button>
@@ -454,7 +496,7 @@
           </div>
         </div>
       </details>
-      <p class="help">Keyboard: 0–9, +, −, *, /, %, ., Enter, Backspace and Escape.</p>
+      <p class="help">Keyboard: 0–9, +, −, *, /, %, ., ^, !, ( ), Enter, Backspace and Escape. Percent divides a number by 100.</p>
     </section>
     <p class="mmz-back"><a href="/index.html#tools">← All tools</a></p>
 </main>
@@ -486,9 +528,12 @@
     
 
     function prettyExpression(value) {
-      return value.replace(/\*/g, " × ").replace(/\//g, " ÷ ")
+      return value.replace(/E-/g, "\u0001").replace(/E\+/g, "\u0002")
+        .replace(/asin/g, "sin⁻¹").replace(/acos/g, "cos⁻¹").replace(/atan/g, "tan⁻¹")
+        .replace(/\*/g, " × ").replace(/\//g, " ÷ ")
         .replace(/\+/g, " + ").replace(/-/g, " − ")
-        .replace(/\s+/g, " ").trim() || "0";
+        .replace(/\s+/g, " ").replace(/\( − /g, "(−").replace(/\^ − /g, "^−")
+        .replace(/\u0001/g, "e-").replace(/\u0002/g, "e+").trim() || "0";
     }
 
     function formatNumber(number) {
@@ -498,24 +543,78 @@
       return String(rounded);
     }
 
+    // Inside an expression an exponent is written with a capital E, so it cannot be mistaken for the constant e.
+    function toExpression(number) { return String(number).replace("e", "E"); }
+
+    // parser:start
+    let angleMode = "DEG";
+
     // Safe recursive-descent parser: no eval() or Function() is used.
     function calculate(source) {
       const text = source.replace(/\s+/g, "");
-      const tokens = text.match(/(?:\d+\.?\d*|\.\d+)|[+\-*/%]/g);
+      const tokens = text.match(/(?:\d+\.?\d*|\.\d+)(?:E[+\-]?\d+)?|asin|acos|atan|sin|cos|tan|log|ln|π|e|√|[+\-*/%^!()]/g);
       if (!tokens || tokens.join("") !== text) throw new Error("Invalid expression");
 
       let position = 0;
+      let depth = 0;
       function peek() { return tokens[position]; }
       function take() { return tokens[position++]; }
 
+      function checked(value) {
+        if (Number.isNaN(value)) throw new Error("Not a real number");
+        if (!Number.isFinite(value)) throw new Error("Result is out of range");
+        return value;
+      }
+
+      // Rounding noise such as sin(180°) = 1.2e-16 is shown as 0.
+      function snap(value) { return Math.abs(value) < 1e-15 ? 0 : value; }
+
+      function applyFunction(name, x) {
+        const toRadians = angleMode === "DEG" ? Math.PI / 180 : 1;
+        if (name === "sin") return snap(Math.sin(x * toRadians));
+        if (name === "cos") return snap(Math.cos(x * toRadians));
+        if (name === "tan") {
+          if (Math.abs(Math.cos(x * toRadians)) < 1e-15) throw new Error("Undefined");
+          return snap(Math.tan(x * toRadians));
+        }
+        if (name === "asin" || name === "acos") {
+          if (x < -1 || x > 1) throw new Error("Enter a value from −1 to 1");
+          return Math[name](x) / toRadians;
+        }
+        if (name === "atan") return Math.atan(x) / toRadians;
+        if (name === "√") {
+          if (x < 0) throw new Error("Not a real number");
+          return Math.sqrt(x);
+        }
+        if (x <= 0) throw new Error("Log needs a number above 0");
+        return name === "ln" ? Math.log(x) : Math.log10(x);
+      }
+
+      function factorial(n) {
+        if (!Number.isInteger(n) || n < 0 || n > 170) throw new Error("Factorial needs a whole number from 0 to 170");
+        let value = 1;
+        for (let i = 2; i <= n; i++) value *= i;
+        return value;
+      }
+
+      function parseBracket() {
+        if (take() !== "(" || ++depth > 100) throw new Error("Invalid expression");
+        const value = parseExpression();
+        if (take() !== ")") throw new Error("A bracket is missing");
+        depth--;
+        return value;
+      }
+
       function parsePrimary() {
         const token = peek();
-        if (token === "+" || token === "-") {
+        if (token === "(") return parseBracket();
+        if (token === "π") { take(); return Math.PI; }
+        if (token === "e") { take(); return Math.E; }
+        if (/^(?:asin|acos|atan|sin|cos|tan|log|ln|√)$/.test(token || "")) {
           take();
-          const value = parsePrimary();
-          return token === "-" ? -value : value;
+          return checked(applyFunction(token, parseBracket()));
         }
-        if (!token || !/^(?:\d+\.?\d*|\.\d+)$/.test(token)) {
+        if (!token || !/^(?:\d|\.\d)/.test(token)) {
           throw new Error("A number is required");
         }
         take();
@@ -524,20 +623,41 @@
         return value;
       }
 
-      function parsePercent() {
+      // % and ! apply to the value just before them.
+      function parsePostfix() {
         let value = parsePrimary();
-        while (peek() === "%") {
-          take();
-          value /= 100;
+        while (peek() === "%" || peek() === "!") {
+          value = take() === "%" ? value / 100 : factorial(value);
         }
         return value;
       }
 
+      // Powers bind tighter than a leading minus (-2^2 = -4) and group from the right (2^3^2 = 512).
+      function parsePower() {
+        const base = parsePostfix();
+        if (peek() !== "^") return base;
+        take();
+        const exponent = parseSigned();
+        if (base === 0 && exponent < 0) throw new Error("Cannot divide by zero");
+        return checked(Math.pow(base, exponent));
+      }
+
+      function parseSigned() {
+        const token = peek();
+        if (token === "+" || token === "-") {
+          take();
+          const value = parseSigned();
+          return token === "-" ? -value : value;
+        }
+        return parsePower();
+      }
+
       function parseTerm() {
-        let value = parsePercent();
-        while (peek() === "*" || peek() === "/") {
-          const operator = take();
-          const right = parsePercent();
+        let value = parseSigned();
+        // A bracket, constant or function straight after a value means multiply, for example 2π or 3(4+1).
+        while (/^(?:\*|\/|\(|π|e|asin|acos|atan|sin|cos|tan|log|ln|√)$/.test(peek() || "")) {
+          const operator = peek() === "*" || peek() === "/" ? take() : "*";
+          const right = parseSigned();
           if (operator === "/" && right === 0) throw new Error("Cannot divide by zero");
           value = operator === "*" ? value * right : value / right;
           if (!Number.isFinite(value)) throw new Error("Result is out of range");
@@ -560,14 +680,19 @@
       if (position !== tokens.length) throw new Error("Invalid expression");
       return result;
     }
+    // parser:end
+
+    function openBrackets(value) { return value.split("(").length - value.split(")").length; }
+    function closeBrackets(value) { return value + ")".repeat(Math.max(0, openBrackets(value))); }
+    function endsWithValue(value) { return /(?:\d|%|\)|!|π|e)$/.test(value); }
 
     function expressionIsComplete(value) {
-      return /(?:\d|\.)$/.test(value) || /%$/.test(value);
+      return /(?:\d|\.|%|\)|!|π|e)$/.test(value);
     }
 
     function getPreview() {
       if (!expression || !expressionIsComplete(expression) || expression.endsWith(".")) return null;
-      try { return formatNumber(calculate(expression)); }
+      try { return formatNumber(calculate(closeBrackets(expression))); }
       catch (error) { return null; }
     }
 
@@ -587,7 +712,7 @@
     }
 
     function currentNumberInfo() {
-      const match = expression.match(/(?:\d+\.?\d*|\.\d+)%?$/);
+      const match = expression.match(/(?:\d+\.?\d*|\.\d+)(?:E[+\-]?\d+)?%?$/);
       if (!match) return null;
       return { start: match.index, value: match[0] };
     }
@@ -597,7 +722,7 @@
         expression = "";
         justEvaluated = false;
       }
-      if (expression.endsWith("%")) expression += "*";
+      if (/[%)!πe]$/.test(expression)) expression += "*";
       const info = currentNumberInfo();
       if (info && /^0$/.test(info.value)) {
         expression = expression.slice(0, info.start) + digit;
@@ -615,10 +740,10 @@
         lastResult = null;
         justEvaluated = false;
       }
-      if (expression.endsWith("%")) expression += "*0";
+      if (/[%)!πe]$/.test(expression)) expression += "*";
       const info = currentNumberInfo();
       if (info && info.value.includes(".")) return;
-      if (!expression || /[+\-*/]$/.test(expression)) expression += "0.";
+      if (!expression || /[+\-*/^(]$/.test(expression)) expression += "0.";
       else expression += ".";
       updateDisplay();
     }
@@ -630,15 +755,21 @@
         return;
       }
       if (expression.endsWith(".")) expression = expression.slice(0, -1);
-      if (/[+\-*/]$/.test(expression)) {
-        if (expression.endsWith("-") && /[+*/-]$/.test(expression.slice(0, -1))) {
+      if (/\(-?$/.test(expression)) {
+        // Right after an opening bracket only a minus sign makes sense.
+        if (operator === "-" && expression.endsWith("(")) expression += "-";
+        updateDisplay();
+        return;
+      }
+      if (/[+\-*/^]$/.test(expression)) {
+        if (expression.endsWith("-") && /[+*/^-]$/.test(expression.slice(0, -1))) {
           expression = expression.slice(0, -2) + operator;
         } else if (operator === "-" && !expression.endsWith("-")) {
           expression += "-";
         } else {
           expression = expression.slice(0, -1) + operator;
         }
-      } else if (expression.endsWith("%") || /\d$/.test(expression)) {
+      } else if (endsWithValue(expression)) {
         expression += operator;
       } else {
         return;
@@ -649,7 +780,7 @@
     }
 
     function appendPercent() {
-      if (/\d$/.test(expression)) expression += "%";
+      if (/[\d)]$/.test(expression)) expression += "%";
       lastResult = null;
       justEvaluated = false;
       updateDisplay();
@@ -657,7 +788,7 @@
 
     function toggleSign() {
       if (justEvaluated && lastResult !== null) {
-        expression = formatNumber(-Number(lastResult));
+        expression = toExpression(formatNumber(-Number(lastResult)));
         lastResult = null;
         justEvaluated = false;
         updateDisplay();
@@ -670,7 +801,7 @@
         return;
       }
       const before = expression.slice(0, info.start);
-      if (before.endsWith("-") && (before.length === 1 || /[+\-*/]$/.test(before.slice(0, -1)))) {
+      if (before.endsWith("-") && (before.length === 1 || /[+\-*/^(]$/.test(before.slice(0, -1)))) {
         expression = before.slice(0, -1) + info.value;
       } else {
         expression = before + "-" + info.value;
@@ -684,7 +815,9 @@
         lastResult = null;
         justEvaluated = false;
       } else {
-        expression = expression.slice(0, -1);
+        // A function name is removed in one press.
+        const name = expression.match(/(?:asin|acos|atan|sin|cos|tan|log|ln|√)\($/);
+        expression = expression.slice(0, name ? name.index : -1).replace(/E[+\-]?$/, "");
         lastResult = null;
       }
       updateDisplay();
@@ -695,6 +828,8 @@
       items.unshift({
         expression: prettyExpression(source),
         result: result,
+        raw: source,
+        angle: angleMode,
         timestamp: Date.now()
       });
       items = items.slice(0, 30);
@@ -724,31 +859,151 @@
       items.forEach(item => {
         const li = document.createElement("li");
         li.className = "history-item";
-        const exp = document.createElement("span");
+        const exp = document.createElement(typeof item.raw === "string" ? "button" : "span");
         exp.className = "history-expression";
-        exp.textContent = item.expression;
-        const result = document.createElement("span");
-        result.className = "history-result";
+        exp.textContent = item.expression + (/sin|cos|tan/.test(item.raw || "") ? " (" + (item.angle === "RAD" ? "RAD" : "DEG") + ")" : "");
+        if (exp.tagName === "BUTTON") {
+          exp.type = "button";
+          exp.classList.add("history-use");
+          exp.title = "Use this calculation again";
+          exp.addEventListener("click", () => reuseExpression(item));
+        }
+        const result = document.createElement("button");
+        result.type = "button";
+        result.className = "history-result history-use";
+        result.title = "Use this result";
         result.textContent = "= " + item.result;
+        result.addEventListener("click", () => reuseResult(item.result));
         li.append(exp, result);
         historyList.append(li);
       });
     }
 
+    function reuseExpression(item) {
+      if (item.angle === "DEG" || item.angle === "RAD") setAngle(item.angle);
+      expression = item.raw;
+      lastResult = null;
+      justEvaluated = false;
+      updateDisplay();
+    }
+
+    function reuseResult(result) {
+      const number = Number(result);
+      if (!Number.isFinite(number)) return;
+      const value = toExpression(result);
+      if (/[+\-*/^(]$/.test(expression)) expression += number < 0 ? "(" + value + ")" : value;
+      else expression = value;
+      lastResult = null;
+      justEvaluated = false;
+      updateDisplay();
+    }
+
+    // ---------- Scientific keys ----------
+    function startFresh() {
+      if (justEvaluated) expression = "";
+    }
+
+    function edited() {
+      lastResult = null;
+      justEvaluated = false;
+      updateDisplay();
+    }
+
+    // Adds a bracket, function or constant, putting × in front when it follows a value.
+    function appendValue(text) {
+      startFresh();
+      if (expression.endsWith(".")) expression = expression.slice(0, -1);
+      if (endsWithValue(expression)) expression += "*";
+      expression += text;
+      edited();
+    }
+
+    function appendAfterValue(text) {
+      if (expression.endsWith(".")) expression = expression.slice(0, -1);
+      if (!endsWithValue(expression)) return;
+      // A negative number on its own is bracketed, so that squaring -3 gives 9.
+      if (text.startsWith("^") && /^-[\d.]+(?:E[+\-]?\d+)?$/.test(expression)) expression = "(" + expression + ")";
+      expression += text;
+      edited();
+    }
+
+    function closeBracket() {
+      if (openBrackets(expression) < 1 || !expressionIsComplete(expression)) return;
+      expression += ")";
+      edited();
+    }
+
+    let inverse = false;
+    const sciPanel = document.getElementById("sciPanel");
+    const sciToggle = document.getElementById("sciToggle");
+    const angleToggle = document.getElementById("angleToggle");
+
+    function setInverse(on) {
+      inverse = on;
+      const labels = on
+        ? { sin: "sin⁻¹", cos: "cos⁻¹", tan: "tan⁻¹", ln: "eˣ", log: "10ˣ" }
+        : { sin: "sin", cos: "cos", tan: "tan", ln: "ln", log: "log" };
+      Object.keys(labels).forEach(name => { sciPanel.querySelector('[data-sci="' + name + '"]').textContent = labels[name]; });
+      sciPanel.querySelector('[data-sci="inv"]').setAttribute("aria-pressed", String(on));
+    }
+
+    function setAngle(mode) {
+      angleMode = mode;
+      angleToggle.textContent = mode;
+      angleToggle.setAttribute("aria-label", mode === "DEG" ? "Angle unit: degrees. Switch to radians" : "Angle unit: radians. Switch to degrees");
+      try { localStorage.setItem("mmzCalculatorAngle", mode); } catch (error) {}
+      if (!justEvaluated) updateDisplay();
+    }
+
+    function setScientific(open) {
+      sciPanel.hidden = !open;
+      angleToggle.hidden = !open;
+      sciToggle.setAttribute("aria-expanded", String(open));
+      sciToggle.textContent = open ? "Scientific ▴" : "Scientific ▾";
+      document.getElementById("calculatorCard").classList.toggle("sci-open", open);
+      try { localStorage.setItem("mmzCalculatorScientific", open ? "1" : "0"); } catch (error) {}
+    }
+
+    sciPanel.addEventListener("click", event => {
+      const button = event.target.closest("button");
+      if (!button) return;
+      const key = button.dataset.sci;
+      if (key === "inv") { setInverse(!inverse); return; }
+      if (["sin", "cos", "tan"].includes(key)) appendValue((inverse ? "a" : "") + key + "(");
+      else if (key === "ln") appendValue(inverse ? "e^(" : "ln(");
+      else if (key === "log") appendValue(inverse ? "10^(" : "log(");
+      else if (key === "root") appendValue("√(");
+      else if (key === "open") appendValue("(");
+      else if (key === "close") closeBracket();
+      else if (key === "pi") appendValue("π");
+      else if (key === "e") appendValue("e");
+      else if (key === "square") appendAfterValue("^2");
+      else if (key === "power") appendAfterValue("^");
+      else if (key === "fact") appendAfterValue("!");
+      if (inverse) setInverse(false);
+    });
+    sciToggle.addEventListener("click", () => setScientific(sciPanel.hidden));
+    angleToggle.addEventListener("click", () => setAngle(angleMode === "DEG" ? "RAD" : "DEG"));
+
+    // A mouse click does not move focus to a button, so that Enter still means "=" after clicking.
+    document.querySelector(".calculator-card").addEventListener("mousedown", event => {
+      if (event.target.closest("button, summary")) event.preventDefault();
+    });
+
     function equals() {
       if (!expression || !expressionIsComplete(expression) || expression.endsWith(".")) return;
-      const source = expression;
+      const source = closeBrackets(expression);
       try {
         const result = formatNumber(calculate(source));
-        expression = result;
+        expression = toExpression(result);
         lastResult = result;
         justEvaluated = true;
         expressionDisplay.textContent = prettyExpression(source) + " =";
         answerDisplay.textContent = result;
         saveHistory(source, result);
       } catch (error) {
-        answerDisplay.textContent = error.message === "Cannot divide by zero"
-          ? "Cannot divide by zero" : "Invalid calculation";
+        const explained = /^(?:Cannot divide by zero|Undefined|Not a real number|Enter a value|Log needs|Factorial needs)/;
+        answerDisplay.textContent = explained.test(error.message) ? error.message : "Invalid calculation";
       }
     }
 
@@ -772,9 +1027,14 @@
     document.addEventListener("keydown", event => {
       if (event.ctrlKey || event.metaKey || event.altKey) return;
       const key = event.key;
+      // Enter on a button reached with the Tab key presses that button.
+      if (key === "Enter" && event.target.closest && event.target.closest("button, summary, a")) return;
       if (/^\d$/.test(key)) { event.preventDefault(); appendDigit(key); }
       else if (["+", "-", "*", "/", "%"].includes(key)) { event.preventDefault(); handleValue(key); }
       else if (key === ".") { event.preventDefault(); appendDecimal(); }
+      else if (key === "(") { event.preventDefault(); appendValue("("); }
+      else if (key === ")") { event.preventDefault(); closeBracket(); }
+      else if (key === "^" || key === "!") { event.preventDefault(); appendAfterValue(key); }
       else if (key === "Enter" || key === "=") { event.preventDefault(); equals(); }
       else if (key === "Backspace") { event.preventDefault(); backspace(); }
       else if (key === "Escape") { event.preventDefault(); clearAll(); }
@@ -815,6 +1075,13 @@
       applyTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
     });
 
+    let savedAngle = "DEG", savedScientific = "0";
+    try {
+      savedAngle = localStorage.getItem("mmzCalculatorAngle") || "DEG";
+      savedScientific = localStorage.getItem("mmzCalculatorScientific") || "0";
+    } catch (error) {}
+    setAngle(savedAngle === "RAD" ? "RAD" : "DEG");
+    setScientific(savedScientific === "1");
     renderHistory();
     updateDisplay();
   </script>
