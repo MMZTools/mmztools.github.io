@@ -403,6 +403,63 @@
       .key { min-height: 58px; border-radius: 12px; }
       .display { min-height: 108px; padding: 13px; }
     }
+    .sci-bar .theme-toggle { margin-left: auto; min-height: 44px; border-radius: 12px; }
+    .expression { max-height: 3.2em; overflow-y: auto; }
+    .calculator-card { scroll-margin-top: 4px; min-width: 0; }
+    .tab-bar { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 12px; }
+    .tab-bar button { min-width: 0; min-height: 44px; padding: 0 4px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); font-size: 13px; font-weight: 800; cursor: pointer; }
+    .tab-bar button[aria-selected="true"] { background: var(--blue); border-color: var(--blue); color: #fff; }
+    .tab-bar button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+    .calculator-card .history { margin-top: 8px; }
+    .calculator-card .history[hidden] { display: none; }
+    .calculator-card .history .history-content { padding-top: 8px; max-height: 320px; overflow-y: auto; }
+
+    /* Phones held upright */
+    @media (max-width: 600px) {
+      html body main:not(#_):not(#__) { width: calc(100% - 16px); margin-top: 8px; }
+      main .mmz-crumbs { margin-bottom: 4px; }
+      main .intro { margin-bottom: 8px; }
+      main .intro .eyebrow, main .intro p:last-child { display: none; }
+      html body main:not(#_):not(#__) .intro h1 { font-size: 18px; letter-spacing: -.03em; margin: 0; }
+      .calculator-card { padding: 10px; }
+      .display { min-height: 92px; margin-bottom: 8px; padding: 10px 12px; gap: 2px; }
+      .sci-bar { margin-bottom: 8px; gap: 6px; }
+      .sci-toggle, .angle-toggle, .sci-bar .theme-toggle { padding: 0 11px; }
+      /* Key height follows the screen height. */
+      .calculator-card .keypad { gap: 7px; }
+      .calculator-card .keypad .key { min-height: 56px; min-height: clamp(52px, 8.2svh, 76px); }
+      .calculator-card .sci-panel { gap: 5px; margin-bottom: 7px; }
+      .calculator-card .sci-panel .key { min-height: 44px; font-size: 16px; }
+      .calculator-card.sci-open .display { min-height: 80px; }
+      .calculator-card.sci-open .keypad { gap: 5px; }
+      .calculator-card.sci-open .keypad .key { min-height: 48px; min-height: clamp(46px, 6.6svh, 62px); }
+      .constant-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    /* Phones held sideways */
+    @media (orientation: landscape) and (max-height: 520px) {
+      html body main:not(#_):not(#__):not(#___) { width: min(900px, calc(100% - 16px)); margin-top: 6px; }
+      main .mmz-crumbs { margin-bottom: 2px; }
+      main .intro { margin-bottom: 6px; }
+      main .intro .eyebrow, main .intro p:last-child, .calculator-card .help { display: none; }
+      html body main:not(#_):not(#__):not(#___) .intro h1 { font-size: 16px; margin: 0; }
+      .calculator-card { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(6, max-content) 1fr; column-gap: 10px; align-content: start; padding: 8px; }
+      .calculator-card > * { grid-column: 1; min-width: 0; }
+      .calculator-card > .keys { grid-column: 2; grid-row: 1 / -1; }
+      .display { min-height: 84px; margin-bottom: 6px; padding: 8px 12px; gap: 0; }
+      .sci-bar { margin-bottom: 0; }
+      .calculator-card .calculator-actions { margin-top: 6px; }
+      .calculator-card .tab-bar { margin-top: 6px; }
+      .calculator-card .keypad { gap: 5px; }
+      .calculator-card .keypad .key { min-height: 44px; }
+      .calculator-card { scroll-margin-top: 4px; }
+      .calculator-card.sci-open > * { grid-column: 1 / -1; }
+      .calculator-card.sci-open > .keys { grid-column: 1 / -1; grid-row: auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; align-items: start; }
+      .calculator-card.sci-open .display { min-height: 56px; padding-block: 4px; }
+      .calculator-card.sci-open .sci-bar { margin-bottom: 6px; }
+      .calculator-card .sci-panel { gap: 5px; margin-bottom: 0; }
+      .calculator-card .sci-panel .key { min-height: 44px; font-size: 15px; }
+    }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; }
     }
@@ -432,7 +489,6 @@
 
   <main>
 <nav class="mmz-crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li aria-current="page">Calculator</li></ol></nav>
-    <div class="theme-row" style="display:flex;justify-content:flex-end;margin-bottom:8px"><button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch color theme">Dark mode</button></div>
     <section class="intro" aria-labelledby="pageTitle">
       <p class="eyebrow">Everyday utility</p>
       <h1 id="pageTitle">Standard &amp; Scientific Calculator</h1>
@@ -450,6 +506,7 @@
       <div class="sci-bar">
         <button class="sci-toggle" id="sciToggle" type="button" aria-expanded="false" aria-controls="sciPanel">Scientific ▾</button>
         <button class="angle-toggle" id="angleToggle" type="button" hidden>DEG</button>
+        <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch color theme">Dark mode</button>
       </div>
 
       <div class="keys">
@@ -506,28 +563,31 @@
       <div class="calculator-actions">
         <button class="copy-button" id="copyButton" type="button">Copy Result</button>
         <button class="copy-button" id="shareButton" type="button">Share</button>
-        <label class="precision">Decimals
+        <label class="precision">Max decimals
           <select id="precisionSelect">
             <option value="auto">Auto</option><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option></select>
         </label>
         <span class="copy-status" id="copyStatus" role="status" aria-live="polite"></span>
       </div>
 
-      <details class="history" id="stepsPanel">
-        <summary>Step-by-step solution</summary>
+      <div class="tab-bar" role="tablist" aria-label="Calculator extras">
+        <button type="button" role="tab" id="historyPanelTab" aria-controls="historyPanel" aria-selected="false">History <span id="historyCount">(0)</span></button>
+        <button type="button" role="tab" id="stepsPanelTab" aria-controls="stepsPanel" aria-selected="false">Steps</button>
+        <button type="button" role="tab" id="constantsPanelTab" aria-controls="constantsPanel" aria-selected="false">Constants</button>
+      </div>
+
+      <div class="history" id="stepsPanel" role="tabpanel" aria-labelledby="stepsPanelTab" hidden>
         <div class="history-content">
           <p class="history-empty" id="stepsEmpty">Enter a calculation to see how it is worked out.</p>
           <ol class="steps-list" id="stepsList"></ol>
         </div>
-      </details>
+      </div>
 
-      <details class="history" id="constantsPanel">
-        <summary>Constants</summary>
+      <div class="history" id="constantsPanel" role="tabpanel" aria-labelledby="constantsPanelTab" hidden>
         <div class="history-content"><div class="constant-list" id="constantList"></div></div>
-      </details>
+      </div>
 
-      <details class="history" id="historyPanel">
-        <summary>Calculation History <span id="historyCount">(0)</span></summary>
+      <div class="history" id="historyPanel" role="tabpanel" aria-labelledby="historyPanelTab" hidden>
         <div class="history-content">
           <p class="history-empty" id="historyEmpty">Your completed calculations will appear here.</p>
           <ul class="history-list" id="historyList"></ul>
@@ -535,7 +595,7 @@
             <button class="clear-history" id="clearHistory" type="button">Clear history</button>
           </div>
         </div>
-      </details>
+      </div>
       <p class="help">Keyboard: 0–9, +, −, *, /, %, ., ^, !, ( ), Enter, Backspace and Escape. Percent divides a number by 100.</p>
     </section>
     <section class="calc-guide" aria-labelledby="guideTitle">
@@ -787,7 +847,8 @@
     function shown(text) {
       const number = Number(text);
       if (precision === "auto" || text === null || text === "—" || !Number.isFinite(number) || Math.abs(number) >= 1e15) return text;
-      return number.toFixed(Number(precision)).replace(/^-(?=0(?:\.0+)?$)/, "");
+      // Trailing zeros are dropped, so 0 stays 0 and 2.5 stays 2.5.
+      return number.toFixed(Number(precision)).replace(/(\.\d*?)0+$/, "$1").replace(/\.$/, "").replace(/^-0$/, "0");
     }
 
     function fractionText(value) {
@@ -1191,7 +1252,12 @@
       else if (key === "fact") appendAfterValue("!");
       if (inverse) setInverse(false);
     });
-    sciToggle.addEventListener("click", () => setScientific(sciPanel.hidden));
+    sciToggle.addEventListener("click", () => {
+      setScientific(sciPanel.hidden);
+      if (!sciPanel.hidden && window.matchMedia("(max-width: 600px), (max-height: 520px)").matches) {
+        document.getElementById("calculatorCard").scrollIntoView({ block: "start", behavior: "smooth" });
+      }
+    });
     angleToggle.addEventListener("click", () => setAngle(angleMode === "DEG" ? "RAD" : "DEG"));
 
     // A mouse click does not move focus to a button, so that Enter still means "=" after clicking.
@@ -1274,6 +1340,30 @@
       try { localStorage.removeItem(HISTORY_KEY); } catch (error) {}
       renderHistory();
     });
+
+    const tabs = [...document.querySelectorAll('.tab-bar [role="tab"]')];
+    tabs.forEach(tab => tab.addEventListener("click", () => {
+      const open = tab.getAttribute("aria-selected") !== "true";
+      tabs.forEach(other => {
+        const selected = open && other === tab;
+        other.setAttribute("aria-selected", String(selected));
+        document.getElementById(other.getAttribute("aria-controls")).hidden = !selected;
+      });
+    }));
+
+    // Long results shrink to stay on one line; only extremely long ones wrap.
+    const answerBox = document.getElementById("answerDisplay");
+    const expressionBox = document.getElementById("expressionDisplay");
+    function fitDisplay() {
+      answerBox.style.fontSize = "";
+      answerBox.style.whiteSpace = "nowrap";
+      let size = parseFloat(getComputedStyle(answerBox).fontSize);
+      while (size > 18 && answerBox.scrollWidth > answerBox.clientWidth) answerBox.style.fontSize = (size -= 1) + "px";
+      if (answerBox.scrollWidth > answerBox.clientWidth) answerBox.style.whiteSpace = "normal";
+      expressionBox.scrollTop = expressionBox.scrollHeight;
+    }
+    new MutationObserver(fitDisplay).observe(document.querySelector(".display"), { childList: true, characterData: true, subtree: true });
+    window.addEventListener("resize", fitDisplay);
 
     const themeToggle = document.getElementById("themeToggle");
     function applyTheme(theme) {
