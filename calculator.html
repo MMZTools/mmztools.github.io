@@ -504,7 +504,7 @@
       </div>
 
       <div class="sci-bar">
-        <button class="sci-toggle" id="sciToggle" type="button" aria-expanded="false" aria-controls="sciPanel">Scientific ▾</button>
+        <button class="sci-toggle" id="sciToggle" type="button" aria-expanded="false" aria-controls="sciPanel">Scientific</button>
         <button class="angle-toggle" id="angleToggle" type="button" hidden>DEG</button>
         <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch color theme">Dark mode</button>
       </div>
@@ -600,7 +600,7 @@
     </section>
     <section class="calc-guide" aria-labelledby="guideTitle">
       <h2 id="guideTitle">How to use this scientific calculator</h2>
-      <p>Press <strong>Scientific</strong> for trigonometry, logarithms, powers, roots, brackets, constants and memory. Choose <strong>DEG</strong> or <strong>RAD</strong> before using sin, cos or tan, and <strong>INV</strong> for the inverse functions.</p>
+      <p>The page opens as a standard calculator. Press <strong>Scientific</strong> for trigonometry, logarithms, powers, roots, brackets and memory, and <strong>Standard</strong> to switch back. Choose <strong>DEG</strong> or <strong>RAD</strong> before using sin, cos or tan, and <strong>INV</strong> for the inverse functions.</p>
       <h3>In what order are operations worked out?</h3>
       <p>Brackets and functions first, then powers, then multiplication and division, then addition and subtraction. So 2 + 3 × 4 = 14, and −2^2 = −4 while (−2)^2 = 4.</p>
       <h3>How does percent work?</h3>
@@ -1189,7 +1189,6 @@
         calculate(shared);
         expression = shared.replace(/\s+/g, "");
         angleToggle.textContent = angleMode;
-        if (/sin|cos|tan/.test(expression)) setScientific(true);
       } catch (error) { angleMode = previous; }
       history.replaceState(null, "", location.pathname);
     }
@@ -1220,9 +1219,9 @@
       sciPanel.hidden = !open;
       angleToggle.hidden = !open;
       sciToggle.setAttribute("aria-expanded", String(open));
-      sciToggle.textContent = open ? "Scientific ▴" : "Scientific ▾";
+      // The button names the calculator you can switch to.
+      sciToggle.textContent = open ? "Standard" : "Scientific";
       document.getElementById("calculatorCard").classList.toggle("sci-open", open);
-      try { localStorage.setItem("mmzCalculatorScientific", open ? "1" : "0"); } catch (error) {}
     }
 
     sciPanel.addEventListener("click", event => {
@@ -1379,13 +1378,13 @@
       applyTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
     });
 
-    let savedAngle = "DEG", savedScientific = "0";
+    let savedAngle = "DEG";
     try {
       savedAngle = localStorage.getItem("mmzCalculatorAngle") || "DEG";
-      savedScientific = localStorage.getItem("mmzCalculatorScientific") || "0";
     } catch (error) {}
     setAngle(savedAngle === "RAD" ? "RAD" : "DEG");
-    setScientific(savedScientific === "1");
+    // The page always opens as the standard calculator.
+    setScientific(false);
     try {
       const savedMemory = localStorage.getItem("mmzCalculatorMemory");
       if (savedMemory !== null && Number.isFinite(Number(savedMemory))) setMemory(savedMemory);
